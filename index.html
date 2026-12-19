@@ -301,5 +301,126 @@ function format(value) {
 })();
 
 </script>
+<script>
+
+(function () {
+
+  const signalBox = document.getElementById("signal");
+
+  if (!signalBox) return;
+
+  let confidence = document.getElementById("confidence");
+
+  if (!confidence) {
+
+    confidence = document.createElement("span");
+
+    confidence.id = "confidence";
+
+    signalBox.parentNode.insertBefore(
+
+      confidence,
+
+      signalBox.nextSibling
+
+    );
+
+  }
+
+  confidence.style.color = "#ff1744";
+
+  confidence.style.fontSize = getComputedStyle(signalBox).fontSize;
+
+  confidence.style.fontWeight = getComputedStyle(signalBox).fontWeight;
+
+  confidence.style.display = "inline-block";
+
+  confidence.style.marginLeft = "12px";
+
+  let lastAnalysis = null;
+
+  const originalFetch = window.fetch;
+
+  window.fetch = async function (...args) {
+
+    const response = await originalFetch.apply(this, args);
+
+    if (String(args[0]).includes("/analyze")) {
+
+      try {
+
+        lastAnalysis = await response.clone().json();
+
+      } catch (e) {}
+
+    }
+
+    return response;
+
+  };
+
+  const originalAnalyze = window.analyze;
+
+  if (typeof originalAnalyze === "function") {
+
+    window.analyze = async function (...args) {
+
+      const result = await originalAnalyze.apply(this, args);
+
+      if (!lastAnalysis || !lastAnalysis.indicators) {
+
+        confidence.textContent = "";
+
+        return result;
+
+      }
+
+      const d = lastAnalysis.indicators;
+
+      let bullish = 0;
+
+      let bearish = 0;
+
+      if (d.ema20 > d.ema50) bullish++;
+
+      else if (d.ema20 < d.ema50) bearish++;
+
+      if (d.macd_hist > 0) bullish++;
+
+      else if (d.macd_hist < 0) bearish++;
+
+      if (d.rsi > 55 && d.rsi < 70) bullish++;
+
+      else if (d.rsi > 30 && d.rsi < 45) bearish++;
+
+      const confluence = Math.max(bullish, bearish) / 3;
+
+      const trendStrength = Math.min(Math.max(d.adx || 0, 0), 40) / 40;
+
+      const signal = lastAnalysis.signal;
+
+      let score;
+
+      if (signal === "ESPERAR") {
+
+        score = Math.round(50 * confluence + 20 * trendStrength);
+
+      } else {
+
+        score = Math.round(70 * confluence + 30 * trendStrength);
+
+      }
+
+      confidence.textContent = score + "%";
+
+      return result;
+
+    };
+
+  }
+
+})();
+
+</script>
 </body>
 </html>
