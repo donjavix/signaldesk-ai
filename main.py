@@ -4,9 +4,15 @@ import requests
 import pandas as pd
 import numpy as np
 from fastapi import FastAPI, HTTPException
-
+from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI(title="SIGNALDESK AI")
-
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://donjavix.github.io"],
+    allow_credentials=False,
+    allow_methods=["GET"],
+    allow_headers=["*"],
+)
 API_KEY = os.getenv("TWELVE_DATA_API_KEY")
 
 ALLOWED = {
