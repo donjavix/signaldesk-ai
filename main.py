@@ -276,7 +276,7 @@ def otc_test():
             "OTCHARTS_API_KEY no está configurada"
         )
 
-    try:
+        try:
         response = requests.get(
             "https://otcharts.com/v1/candles",
             params={
@@ -291,11 +291,25 @@ def otc_test():
             timeout=20
         )
 
-         response.raise_for_status()
+        response.raise_for_status()
         data = response.json()
 
     except requests.RequestException as e:
         detail = str(e)
+
+        if e.response is not None:
+            detail += " | Respuesta OTCharts: " + e.response.text[:500]
+
+        raise HTTPException(
+            502,
+            detail
+        )
+
+    except ValueError:
+        raise HTTPException(
+            502,
+            "Respuesta no válida de OTCharts"
+        )
 
         if e.response is not None:
             detail += " | Respuesta OTCharts: " + e.response.text[:500]
