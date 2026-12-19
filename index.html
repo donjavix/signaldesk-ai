@@ -422,5 +422,44 @@ function format(value) {
 })();
 
 </script>
+<script>
+
+(function () {
+
+  const signalBox = document.getElementById("signal");
+
+  const confidence = document.getElementById("confidence");
+
+  if (!signalBox || !confidence) return;
+
+  // Colocar el porcentaje debajo de la señal
+
+  confidence.style.display = "block";
+
+  confidence.style.color = "#ff1744";
+
+  confidence.style.fontSize = getComputedStyle(signalBox).fontSize;
+
+  confidence.style.fontWeight = "bold";
+
+  confidence.style.textAlign = "center";
+
+  confidence.style.marginLeft = "0";
+
+  confidence.style.marginTop = "8px";
+
+  // Mantener el porcentaje debajo si se actualiza el análisis
+
+  signalBox.parentNode.insertBefore(
+
+    confidence,
+
+    signalBox.nextSibling
+
+  );
+
+})();
+
+</script>
 </body>
 </html>
