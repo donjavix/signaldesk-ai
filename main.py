@@ -291,20 +291,19 @@ def otc_test():
             timeout=20
         )
 
-        response.raise_for_status()
+         response.raise_for_status()
         data = response.json()
 
     except requests.RequestException as e:
-    detail = str(e)
+        detail = str(e)
 
-    if e.response is not None:
-        detail += " | Respuesta OTCharts: " + e.response.text[:500]
+        if e.response is not None:
+            detail += " | Respuesta OTCharts: " + e.response.text[:500]
 
-    raise HTTPException(
-        502,
-        detail
-    )
-
+        raise HTTPException(
+            502,
+            detail
+        )
     except ValueError:
         raise HTTPException(
             502,
