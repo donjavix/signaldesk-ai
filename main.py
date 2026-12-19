@@ -265,3 +265,62 @@ def analyze(
         },
         "note": "Analisis experimental. No garantiza resultados ni representa una probabilidad de acierto."
     }
+
+@app.get("/otc-test")
+def otc_test():
+    otc_key = os.getenv("OTCHARTS_API_KEY")
+
+    if not otc_key:
+        raise HTTPException(
+            503,
+            "OTCHARTS_API_KEY no está configurada"
+        )
+
+    try:
+        response = requests.get(
+            "https://otcharts.com/v1/candles",
+            params={
+                "venue": "otc",
+                "symbol": "EURUSD_otc",
+                "tf": 60,
+                "limit": 5
+            },
+            headers={
+                "Authorization": f"Bearer {otc_key}"
+            },
+            timeout=20
+        )
+
+        response.raise_for_status()
+        data = response.json()
+
+    except requests.RequestException:
+        raise HTTPException(
+            502,
+            "Error consultando OTCharts"
+        )
+
+    except ValueError:
+        raise HTTPException(
+            502,
+            "Respuesta no válida de OTCharts"
+        )
+
+    candles = data.get("candles")
+
+    if not isinstance(candles, list) or not candles:
+        raise HTTPException(
+            502,
+            "No se recibieron velas OTC"
+        )
+
+    return {
+        "status": "ok",
+        "source": "OTCharts",
+        "market": "OTC",
+        "symbol": "EURUSD_otc",
+        "timeframe_seconds": 60,
+        "count": len(candles),
+        "candles": candles,
+        "note": "Datos históricos OTC pendientes de verificación."
+    }
