@@ -174,5 +174,132 @@ function format(value) {
   return value;
 }
 </script>
+<script>
+
+(function () {
+
+    let lastAnalysis = null;
+
+    // Capturar los datos originales del análisis sin modificar el servidor
+
+    const originalFetch = window.fetch;
+
+    window.fetch = async function (...args) {
+
+        const response = await originalFetch.apply(this, args);
+
+        if (String(args[0]).includes("/analyze")) {
+
+            try {
+
+                const copy = response.clone();
+
+                lastAnalysis = await copy.json();
+
+            } catch (e) {
+
+                lastAnalysis = null;
+
+            }
+
+        }
+
+        return response;
+
+    };
+
+    // Esperar al análisis original y mostrar la puntuación
+
+    const originalAnalyze = window.analyze;
+
+    window.analyze = async function () {
+
+        lastAnalysis = null;
+
+        await originalAnalyze.apply(this, arguments);
+
+        const box = document.getElementById("confidence");
+
+        if (!box || !lastAnalysis || !lastAnalysis.indicators) return;
+
+        const d = lastAnalysis.indicators;
+
+        const signal = lastAnalysis.signal;
+
+        let bullish = 0;
+
+        let bearish = 0;
+
+        if (d.ema20 > d.ema50) bullish++;
+
+        else if (d.ema20 < d.ema50) bearish++;
+
+        if (d.macd_hist > 0) bullish++;
+
+        else if (d.macd_hist < 0) bearish++;
+
+        if (d.rsi > 55 && d.rsi < 70) bullish++;
+
+        else if (d.rsi > 30 && d.rsi < 45) bearish++;
+
+        const confluence = Math.max(bullish, bearish) / 3;
+
+        const trendStrength = Math.min(Math.max(d.adx, 0), 40) / 40;
+
+        let confidence;
+
+        if (signal === "ESPERAR") {
+
+            confidence = Math.round(
+
+                50 * confluence + 20 * trendStrength
+
+            );
+
+        } else {
+
+            confidence = Math.round(
+
+                70 * confluence + 30 * trendStrength
+
+            );
+
+        }
+
+        box.textContent =
+
+            "Fuerza técnica estimada: " + confidence + "%";
+
+        box.style.display = "block";
+
+    };
+
+    // Crear el espacio del porcentaje sin modificar el HTML anterior
+
+    const signalBox = document.getElementById("signal");
+
+    if (signalBox) {
+
+        const confidence = document.createElement("div");
+
+        confidence.id = "confidence";
+
+        confidence.className = "reason";
+
+        confidence.textContent = "Fuerza técnica estimada: --";
+
+        signalBox.parentNode.insertBefore(
+
+            confidence,
+
+            signalBox.nextSibling
+
+        );
+
+    }
+
+})();
+
+</script>
 </body>
 </html>
