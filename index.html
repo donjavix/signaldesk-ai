@@ -1,1 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>SIGNALDESK AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px 14px 40px;background:#080808;color:#f5f5f5;font-family:Arial,Helvetica,sans-serif}
+.container{max-width:520px;margin:auto}
+header{text-align:center;padding:22px 10px 26px}
+.logo{font-size:30px;font-weight:900;letter-spacing:2px}
+.logo span{color:#ff3038;text-shadow:0 0 15px #ff3038}
+.subtitle{margin-top:9px;color:#888;font-size:11px;letter-spacing:3px}
+.status{display:inline-block;margin-top:18px;padding:7px 12px;border:1px solid #633034;border-radius:20px;color:#ff777d;font-size:10px;letter-spacing:1px}
+.panel{background:#141414;border:1px solid #292929;border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 5px 20px #000}
+.section-title{color:#ff454d;font-size:12px;font-weight:bold;letter-spacing:2px;margin-bottom:17px}
+label{display:block;color:#999;font-size:12px;margin:14px 0 7px}
+select{width:100%;padding:14px;color:white;background:#090909;border:1px solid #383838;border-radius:9px;font-size:15px;outline:none}
+select:focus{border-color:#ff3038}
+.market{padding:13px;border-radius:9px;background:#1c1c1c;border:1px solid #ff3038;color:#ff646b;font-weight:bold;text-align:center}
+button{width:100%;margin-top:22px;padding:17px;border:none;border-radius:10px;background:linear-gradient(135deg,#ff3038,#a90009);color:white;font-size:15px;font-weight:900;letter-spacing:2px;cursor:pointer;box-shadow:0 0 18px #ff303844}
+button:disabled{opacity:.6;cursor:wait}
+.result{text-align:center;min-height:145px;display:flex;flex-direction:column;justify-content:center}
+.signal{font-size:38px;font-weight:900;letter-spacing:3px}
+.call{color:#21df82;text-shadow:0 0 18px #21df8266}
+.put{color:#ff3038;text-shadow:0 0 18px #ff303866}
+.wait{color:#aaa}
+.reason{margin-top:13px;color:#aaa;font-size:13px;line-height:1.5}
+.indicators{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.indicator{background:#090909;border:1px solid #292929;border-radius:9px;padding:13px}
+.indicator small{display:block;color:#888;font-size:11px;margin-bottom:8px}
+.indicator strong{font-size:16px;color:white;overflow-wrap:anywhere}
+.message{color:#aaa;font-size:12px;text-align:center;line-height:1.5;margin-top:14px}
+.warning{color:#777;font-size:11px;text-align:center;line-height:1.6;padding:10px}
+.hidden{display:none}
+footer{text-align:center;color:#555;font-size:10px;margin-top:25px;letter-spacing:1px}
+</style>
+</head>
+<body>
+<main class="container">
+<header>
+<div class="logo">SIGNALDESK <span>AI</span></div>
+<div class="subtitle">BINARY OPTIONS ANALYZER</div>
+<div class="status">MODO EXPERIMENTAL · NORMAL</div>
+</header>
 
+<section class="panel">
+<div class="section-title">CONFIGURACIÓN DEL ANÁLISIS</div>
+<label>Mercado</label>
+<div class="market">NORMAL</div>
+
+<label for="symbol">Activo</label>
+<select id="symbol">
+<option value="EUR/USD">EUR/USD</option>
+<option value="GBP/USD">GBP/USD</option>
+<option value="USD/JPY">USD/JPY</option>
+<option value="AUD/USD">AUD/USD</option>
+<option value="USD/CAD">USD/CAD</option>
+<option value="EUR/GBP">EUR/GBP</option>
+</select>
+
+<label for="interval">Temporalidad</label>
+<select id="interval">
+<option value="1min">1 minuto</option>
+<option value="5min" selected>5 minutos</option>
+<option value="15min">15 minutos</option>
+<option value="30min">30 minutos</option>
+<option value="1h">1 hora</option>
+<option value="4h">4 horas</option>
+</select>
+
+<button id="analyzeButton" onclick="analyze()">ANALIZAR</button>
+<div class="message" id="statusMessage">Pulsa ANALIZAR para solicitar un análisis.</div>
+</section>
+
+<section class="panel">
+<div class="section-title">RESULTADO DEL ANÁLISIS</div>
+<div class="result">
+<div id="signal" class="signal wait">---</div>
+<div id="reason" class="reason">Esperando análisis del mercado.</div>
+</div>
+</section>
+
+<section class="panel hidden" id="indicatorsPanel">
+<div class="section-title">INDICADORES TÉCNICOS</div>
+<div class="indicators">
+<div class="indicator"><small>RSI</small><strong id="rsi">--</strong></div>
+<div class="indicator"><small>EMA 20</small><strong id="ema20">--</strong></div>
+<div class="indicator"><small>EMA 50</small><strong id="ema50">--</strong></div>
+<div class="indicator"><small>MACD HIST</small><strong id="macd">--</strong></div>
+<div class="indicator"><small>ATR</small><strong id="atr">--</strong></div>
+<div class="indicator"><small>ADX</small><strong id="adx">--</strong></div>
+</div>
+</section>
+
+<div class="warning">
+SIGNALDESK AI es una herramienta experimental. Los datos utilizados proceden de Twelve Data y no son una cotización oficial de Pocket Option. No garantiza resultados ni porcentajes de acierto. Las opciones binarias implican un riesgo elevado.
+</div>
+<footer>SIGNALDESK AI · TRADING ANALYSIS</footer>
+</main>
+
+<script>
+const API_URL = "https://signaldesk-ai-mgr7.onrender.com";
+
+async function analyze() {
+  const button = document.getElementById("analyzeButton");
+  const signal = document.getElementById("signal");
+  const reason = document.getElementById("reason");
+  const message = document.getElementById("statusMessage");
+  const symbol = document.getElementById("symbol").value;
+  const interval = document.getElementById("interval").value;
+
+  button.disabled = true;
+  button.textContent = "ANALIZANDO...";
+  signal.textContent = "...";
+  signal.className = "signal wait";
+  reason.textContent = "Consultando datos y calculando indicadores.";
+  message.textContent = "Conectando con el servidor...";
+  document.getElementById("indicatorsPanel").classList.add("hidden");
+
+  try {
+    const url = API_URL + "/analyze?symbol=" + encodeURIComponent(symbol) +
+      "&interval=" + encodeURIComponent(interval) + "&market=NORMAL";
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("El servidor respondió con error: " + response.status);
+    const data = await response.json();
+    if (!data.signal) throw new Error("El servidor no ha devuelto una señal válida.");
+
+    signal.textContent = data.signal;
+    if (data.signal === "CALL") signal.className = "signal call";
+    else if (data.signal === "PUT") signal.className = "signal put";
+    else signal.className = "signal wait";
+
+    reason.textContent = data.reason || "Análisis recibido.";
+    const indicators = data.indicators || {};
+    document.getElementById("rsi").textContent = format(indicators.rsi);
+    document.getElementById("ema20").textContent = format(indicators.ema20);
+    document.getElementById("ema50").textContent = format(indicators.ema50);
+    document.getElementById("macd").textContent = format(indicators.macd_hist);
+    document.getElementById("atr").textContent = format(indicators.atr);
+    document.getElementById("adx").textContent = format(indicators.adx);
+    document.getElementById("indicatorsPanel").classList.remove("hidden");
+    message.textContent = "Análisis recibido · " + symbol + " · " + interval;
+  } catch (error) {
+    signal.textContent = "ERROR";
+    signal.className = "signal wait";
+    reason.textContent = error.message;
+    message.textContent = "No se pudo completar el análisis. Comprueba la conexión del servidor y los permisos CORS.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "ANALIZAR";
+  }
+}
+
+function format(value) {
+  if (value === undefined || value === null) return "--";
+  if (typeof value === "number") return value.toFixed(5);
+  return value;
+}
+</script>
+</body>
+</html>
