@@ -9,7 +9,14 @@ app = FastAPI(title="SIGNALDESK AI")
 
 API_KEY = os.getenv("TWELVE_DATA_API_KEY")
 
-ALLOWED = ["1min", "5min", "15min", "30min", "1h", "4h"]
+ALLOWED = {
+    "1min": "1min",
+    "5min": "5min",
+    "15min": "15min",
+    "30min": "30min",
+    "1h": "1h",
+    "4h": "4h"
+}
 
 
 def get_candles(symbol, interval, outputsize=200):
@@ -17,14 +24,14 @@ def get_candles(symbol, interval, outputsize=200):
         raise HTTPException(503, "API de datos no configurada")
 
     if interval not in ALLOWED:
-        raise HTTPException(400, "Intervalo no válido")
+        raise HTTPException(400, "Temporalidad no disponible")
 
     try:
         response = requests.get(
             "https://api.twelvedata.com/time_series",
             params={
                 "symbol": symbol.upper(),
-                "interval": interval,
+                "interval": ALLOWED[interval],
                 "outputsize": outputsize,
                 "apikey": API_KEY
             },
@@ -34,7 +41,7 @@ def get_candles(symbol, interval, outputsize=200):
         data = response.json()
 
     except requests.RequestException:
-        raise HTTPException(502, "Error conectando con Twelve Data")
+        raise HTTPException(502, "Error conectando con proveedor de datos")
 
     if "values" not in data:
         raise HTTPException(
@@ -50,7 +57,7 @@ def get_candles(symbol, interval, outputsize=200):
     df = df.dropna(subset=["open", "high", "low", "close"])
 
     if len(df) < 60:
-        raise HTTPException(502, "No hay suficientes velas para analizar")
+        raise HTTPException(502, "No hay suficientes velas")
 
     return df
 
@@ -70,6 +77,7 @@ def calculate_indicators(df):
     avg_gain = gains.ewm(
         alpha=1/14, adjust=False, min_periods=14
     ).mean()
+
     avg_loss = losses.ewm(
         alpha=1/14, adjust=False, min_periods=14
     ).mean()
@@ -80,6 +88,7 @@ def calculate_indicators(df):
 
     ema12 = close.ewm(span=12, adjust=False).mean()
     ema26 = close.ewm(span=26, adjust=False).mean()
+
     df["macd"] = ema12 - ema26
     df["macd_signal"] = df["macd"].ewm(
         span=9, adjust=False
@@ -87,6 +96,7 @@ def calculate_indicators(df):
     df["macd_hist"] = df["macd"] - df["macd_signal"]
 
     previous_close = close.shift(1)
+
     tr = pd.concat([
         high - low,
         (high - previous_close).abs(),
@@ -104,9 +114,11 @@ def calculate_indicators(df):
     minus_dm = down.where((down > up) & (down > 0), 0)
 
     atr14 = df["atr"].replace(0, np.nan)
+
     plus_di = 100 * plus_dm.ewm(
         alpha=1/14, adjust=False
     ).mean() / atr14
+
     minus_di = 100 * minus_dm.ewm(
         alpha=1/14, adjust=False
     ).mean() / atr14
@@ -145,19 +157,19 @@ def generate_signal(df):
     elif last["macd_hist"] < 0:
         bearish += 1
 
-    if last["rsi"] > 55 and last["rsi"] < 70:
+    if 55 < last["rsi"] < 70:
         bullish += 1
-    elif last["rsi"] < 45 and last["rsi"] > 30:
+    elif 30 < last["rsi"] < 45:
         bearish += 1
 
     if last["adx"] < 15:
         return "ESPERAR", "Tendencia demasiado débil"
 
     if bullish >= 3 and bullish > bearish:
-        return "ALZA", "Confluencia de indicadores alcistas"
+        return "CALL", "Confluencia de indicadores alcistas"
 
     if bearish >= 3 and bearish > bullish:
-        return "BAJA", "Confluencia de indicadores bajistas"
+        return "PUT", "Confluencia de indicadores bajistas"
 
     return "ESPERAR", "No hay suficiente confirmación"
 
@@ -166,7 +178,10 @@ def generate_signal(df):
 def home():
     return {
         "app": "SIGNALDESK AI",
-        "status": "Servidor preparado"
+        "status": "Servidor preparado",
+        "market": "NORMAL",
+        "platform": "Pocket Option",
+        "mode": "Analisis experimental"
     }
 
 
@@ -175,18 +190,51 @@ def health():
     return {"status": "ok"}
 
 
+@app.get("/markets")
+def markets():
+    return {
+        "normal": True,
+        "otc": False,
+        "message": "OTC desactivado hasta disponer de datos propios verificados"
+    }
+
+
+@app.get("/timeframes")
+def timeframes():
+    return {
+        "available": list(ALLOWED.keys()),
+        "disabled": ["5s", "10s", "15s", "30s"]
+    }
+
+
 @app.get("/candles")
-def candles(symbol: str = "EUR/USD", interval: str = "5min"):
+def candles(
+    symbol: str = "EUR/USD",
+    interval: str = "5min",
+    market: str = "NORMAL"
+):
+    if market.upper() != "NORMAL":
+        raise HTTPException(400, "Solo está disponible el mercado NORMAL")
+
     df = get_candles(symbol, interval)
+
     return {
         "symbol": symbol.upper(),
+        "market": "NORMAL",
         "interval": interval,
         "values": df.to_dict(orient="records")
     }
 
 
 @app.get("/analyze")
-def analyze(symbol: str = "EUR/USD", interval: str = "5min"):
+def analyze(
+    symbol: str = "EUR/USD",
+    interval: str = "5min",
+    market: str = "NORMAL"
+):
+    if market.upper() != "NORMAL":
+        raise HTTPException(400, "Solo está disponible el mercado NORMAL")
+
     df = get_candles(symbol, interval)
     df = calculate_indicators(df)
 
@@ -195,6 +243,8 @@ def analyze(symbol: str = "EUR/USD", interval: str = "5min"):
 
     return {
         "app": "SIGNALDESK AI",
+        "platform": "Pocket Option",
+        "market": "NORMAL",
         "symbol": symbol.upper(),
         "interval": interval,
         "signal": signal,
@@ -207,5 +257,5 @@ def analyze(symbol: str = "EUR/USD", interval: str = "5min"):
             "atr": round(float(last["atr"]), 8),
             "adx": round(float(last["adx"]), 2)
         },
-        "note": "Señal experimental; no es una probabilidad calibrada."
+        "note": "Analisis experimental. No garantiza resultados ni representa una probabilidad de acierto."
     }
