@@ -326,3 +326,65 @@ def otc_test():
         "candles": candles,
         "note": "Datos históricos OTC pendientes de verificación."
     }
+
+def generate_signal(df):
+    if len(df) < 60:
+        return "ESPERAR", "Datos insuficientes"
+
+    last = df.iloc[-1]
+    prev = df.iloc[-2]
+
+    values = [
+        last["open"], last["close"],
+        last["rsi"], last["ema20"], last["ema50"],
+        last["macd_hist"], last["atr"], last["adx"],
+        prev["ema20"], prev["macd_hist"]
+    ]
+
+    if not all(np.isfinite(v) for v in values):
+        return "ESPERAR", "Indicadores incompletos"
+
+    # Filtro de fuerza de tendencia
+    if last["adx"] < 20:
+        return "ESPERAR", "Tendencia sin fuerza suficiente"
+
+    # Evitar movimientos demasiado extendidos
+    if last["atr"] <= 0:
+        return "ESPERAR", "Volatilidad no válida"
+
+    distance = abs(last["close"] - last["ema20"])
+
+    if distance > last["atr"] * 1.2:
+        return "ESPERAR", "Precio demasiado alejado de EMA20"
+
+    # Confirmación alcista
+    bullish = (
+        last["ema20"] > last["ema50"]
+        and last["ema20"] > prev["ema20"]
+        and last["close"] > last["ema20"]
+        and last["close"] > last["open"]
+        and last["close"] > prev["close"]
+        and last["macd_hist"] > 0
+        and last["macd_hist"] > prev["macd_hist"]
+        and 52 <= last["rsi"] <= 68
+    )
+
+    # Confirmación bajista
+    bearish = (
+        last["ema20"] < last["ema50"]
+        and last["ema20"] < prev["ema20"]
+        and last["close"] < last["ema20"]
+        and last["close"] < last["open"]
+        and last["close"] < prev["close"]
+        and last["macd_hist"] < 0
+        and last["macd_hist"] < prev["macd_hist"]
+        and 32 <= last["rsi"] <= 48
+    )
+
+    if bullish:
+        return "CALL", "Confirmación alcista reforzada"
+
+    if bearish:
+        return "PUT", "Confirmación bajista reforzada"
+
+    return "ESPERAR", "Falta confirmación de dirección"
