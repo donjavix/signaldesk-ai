@@ -876,3 +876,388 @@ async function analyze(){
 }
 
 </style>
+
+
+<style>
+
+/* ALERTAS AUTOMÁTICAS SIGNALDESK AI */
+
+.alert-controls {
+
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 9px;
+
+  margin: 12px 0 16px;
+
+}
+
+.alert-controls button {
+
+  padding: 13px 5px;
+
+  border-radius: 12px;
+
+  font-size: 12px;
+
+  font-weight: 900;
+
+  color: white;
+
+  cursor: pointer;
+
+}
+
+#startAlerts {
+
+  background: #075b25;
+
+  border: 1px solid #00ed55;
+
+  box-shadow: 0 0 10px #00ed5533;
+
+}
+
+#stopAlerts {
+
+  background: #390008;
+
+  border: 1px solid #ff1028;
+
+}
+
+#alertStatus {
+
+  text-align: center;
+
+  font-size: 11px;
+
+  color: #aaa;
+
+  margin: 7px 0;
+
+  min-height: 16px;
+
+}
+
+#signalAlert {
+
+  display: none;
+
+  padding: 13px;
+
+  margin: 10px 0;
+
+  border: 1px solid #ff1028;
+
+  border-radius: 12px;
+
+  background: #210008;
+
+  color: white;
+
+  text-align: center;
+
+  font-weight: bold;
+
+  box-shadow: 0 0 15px #ff001b55;
+
+}
+
+#signalAlert.show { display: block; }
+
+#signalAlert.call-alert {
+
+  border-color: #00ed55;
+
+  background: #00200c;
+
+}
+
+</style>
+
+<div class="alert-controls">
+
+  <button id="startAlerts" type="button">▶ ACTIVAR ALERTAS</button>
+
+  <button id="stopAlerts" type="button">■ DETENER ALERTAS</button>
+
+</div>
+
+<div id="alertStatus">Alertas automáticas apagadas</div>
+
+<div id="signalAlert" role="status"></div>
+
+<script>
+
+(function () {
+
+  const start = document.getElementById("startAlerts");
+
+  const stop = document.getElementById("stopAlerts");
+
+  const status = document.getElementById("alertStatus");
+
+  const banner = document.getElementById("signalAlert");
+
+  const symbol = document.getElementById("symbol");
+
+  const interval = document.getElementById("interval");
+
+  let active = false;
+
+  let busy = false;
+
+  let timer = null;
+
+  let lastSignal = null;
+
+  let lastKey = "";
+
+  let audio = null;
+
+  function selectedKey() {
+
+    return symbol.value + "|" + interval.value;
+
+  }
+
+  function soundAlert() {
+
+    try {
+
+      if (!audio) return;
+
+      const oscillator = audio.createOscillator();
+
+      const gain = audio.createGain();
+
+      oscillator.connect(gain);
+
+      gain.connect(audio.destination);
+
+      oscillator.frequency.value = 880;
+
+      gain.gain.value = 0.15;
+
+      oscillator.start();
+
+      oscillator.stop(audio.currentTime + 0.35);
+
+    } catch (e) {}
+
+  }
+
+  function notify(signal, pair) {
+
+    const isCall = signal === "CALL";
+
+    const direction = isCall ? "ALTA" : "BAJA";
+
+    banner.textContent =
+
+      (isCall ? "🟢 " : "🔴 ") +
+
+      direction + " · " + pair.replace("|", " · ");
+
+    banner.className = "show " +
+
+      (isCall ? "call-alert" : "");
+
+    soundAlert();
+
+    if ("Notification" in window &&
+
+        Notification.permission === "granted") {
+
+      try {
+
+        new Notification("SIGNALDESK AI · " + direction, {
+
+          body: pair.replace("|", " · "),
+
+          tag: "signaldesk-alert"
+
+        });
+
+      } catch (e) {}
+
+    }
+
+  }
+
+  async function checkMarket() {
+
+    if (!active || busy) return;
+
+    busy = true;
+
+    const key = selectedKey();
+
+    if (key !== lastKey) {
+
+      lastKey = key;
+
+      lastSignal = null;
+
+      banner.className = "";
+
+    }
+
+    status.textContent =
+
+      "Vigilando " + key.replace("|", " · ") + "...";
+
+    try {
+
+      await analyze();
+
+      // No usar resultados si el usuario cambió su selección.
+
+      if (!active || selectedKey() !== key) return;
+
+      const current = document.getElementById("signal").textContent.trim();
+
+      if (current === "CALL" || current === "PUT") {
+
+        if (current !== lastSignal) {
+
+          notify(current, key);
+
+        }
+
+        lastSignal = current;
+
+      } else if (current === "ESPERAR") {
+
+        lastSignal = "ESPERAR";
+
+      }
+
+      status.textContent =
+
+        "Alertas activas · " + key.replace("|", " · ") +
+
+        " · Próxima revisión en 60 segundos";
+
+    } catch (e) {
+
+      status.textContent = "No se pudo revisar el mercado. Se volverá a intentar.";
+
+    } finally {
+
+      busy = false;
+
+      if (active) {
+
+        timer = setTimeout(checkMarket, 60000);
+
+      }
+
+    }
+
+  }
+
+  start.addEventListener("click", async function () {
+
+    if (active) return;
+
+    active = true;
+
+    lastSignal = null;
+
+    lastKey = selectedKey();
+
+    try {
+
+      const Audio = window.AudioContext || window.webkitAudioContext;
+
+      if (Audio) {
+
+        audio = new Audio();
+
+        await audio.resume();
+
+      }
+
+    } catch (e) {}
+
+    if ("Notification" in window &&
+
+        Notification.permission === "default") {
+
+      try {
+
+        await Notification.requestPermission();
+
+      } catch (e) {}
+
+    }
+
+    start.disabled = true;
+
+    start.textContent = "● ALERTAS ACTIVAS";
+
+    status.textContent = "Iniciando vigilancia...";
+
+    checkMarket();
+
+  });
+
+  stop.addEventListener("click", function () {
+
+    active = false;
+
+    clearTimeout(timer);
+
+    start.disabled = false;
+
+    start.textContent = "▶ ACTIVAR ALERTAS";
+
+    status.textContent = "Alertas automáticas apagadas";
+
+    banner.className = "";
+
+    if (audio) {
+
+      try { audio.close(); } catch (e) {}
+
+      audio = null;
+
+    }
+
+  });
+
+  function selectionChanged() {
+
+    if (!active) return;
+
+    lastSignal = null;
+
+    lastKey = selectedKey();
+
+    banner.className = "";
+
+    status.textContent =
+
+      "Selección cambiada. Se actualizará la vigilancia.";
+
+    if (!busy) {
+
+      clearTimeout(timer);
+
+      checkMarket();
+
+    }
+
+  }
+
+  symbol.addEventListener("change", selectionChanged);
+
+  interval.addEventListener("change", selectionChanged);
+
+})();
+
+</script>
