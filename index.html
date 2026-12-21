@@ -1,465 +1,603 @@
+
+
 <!DOCTYPE html>
+
 <html lang="es">
+
 <head>
+
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080808">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="theme-color" content="#050505">
+
 <title>SIGNALDESK AI</title>
+
 <style>
+
+:root{
+
+ --red:#ff071c;
+
+ --red2:#ff263b;
+
+ --dark:#050505;
+
+ --panel:#111115;
+
+ --green:#00ed55;
+
+}
+
 *{box-sizing:border-box}
-body{margin:0;padding:20px 14px 40px;background:#080808;color:#f5f5f5;font-family:Arial,Helvetica,sans-serif}
-.container{max-width:520px;margin:auto}
-header{text-align:center;padding:22px 10px 26px}
-.logo{font-size:30px;font-weight:900;letter-spacing:2px}
-.logo span{color:#ff3038;text-shadow:0 0 15px #ff3038}
-.subtitle{margin-top:9px;color:#888;font-size:11px;letter-spacing:3px}
-.status{display:inline-block;margin-top:18px;padding:7px 12px;border:1px solid #633034;border-radius:20px;color:#ff777d;font-size:10px;letter-spacing:1px}
-.panel{background:#141414;border:1px solid #292929;border-radius:15px;padding:18px;margin-bottom:15px;box-shadow:0 5px 20px #000}
-.section-title{color:#ff454d;font-size:12px;font-weight:bold;letter-spacing:2px;margin-bottom:17px}
-label{display:block;color:#999;font-size:12px;margin:14px 0 7px}
-select{width:100%;padding:14px;color:white;background:#090909;border:1px solid #383838;border-radius:9px;font-size:15px;outline:none}
-select:focus{border-color:#ff3038}
-.market{padding:13px;border-radius:9px;background:#1c1c1c;border:1px solid #ff3038;color:#ff646b;font-weight:bold;text-align:center}
-button{width:100%;margin-top:22px;padding:17px;border:none;border-radius:10px;background:linear-gradient(135deg,#ff3038,#a90009);color:white;font-size:15px;font-weight:900;letter-spacing:2px;cursor:pointer;box-shadow:0 0 18px #ff303844}
-button:disabled{opacity:.6;cursor:wait}
-.result{text-align:center;min-height:145px;display:flex;flex-direction:column;justify-content:center}
-.signal{font-size:38px;font-weight:900;letter-spacing:3px}
-.call{color:#21df82;text-shadow:0 0 18px #21df8266}
-.put{color:#ff3038;text-shadow:0 0 18px #ff303866}
+
+body{
+
+ margin:0;background:#050505;color:#fff;
+
+ font-family:Arial,Helvetica,sans-serif;
+
+ padding:12px 14px 100px;
+
+}
+
+.app{max-width:520px;margin:auto}
+
+header{
+
+ display:flex;align-items:center;justify-content:space-between;
+
+ gap:8px;padding:12px 4px 20px;
+
+ border-bottom:1px solid #65000c;
+
+}
+
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+
+.logo-icon{width:62px;height:58px;flex-shrink:0}
+
+.logo-text{font-size:clamp(19px,5vw,27px);font-weight:900;white-space:nowrap}
+
+.logo-text span{color:var(--red);text-shadow:0 0 12px var(--red),0 0 25px #f00}
+
+.subtitle{font-size:9px;color:#aaa;letter-spacing:2px;margin-top:5px}
+
+.online{
+
+ color:#00ef54;border:1px solid #075b20;border-radius:30px;
+
+ padding:11px 13px;font-size:12px;font-weight:bold;white-space:nowrap;
+
+ box-shadow:0 0 12px #00ed5522;
+
+}
+
+.online i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#00ed55;margin-right:5px}
+
+.market{
+
+ display:grid;grid-template-columns:1.4fr 1fr;
+
+ border:1px solid #8e0715;border-radius:15px;
+
+ background:linear-gradient(110deg,#111115,#080808);
+
+ margin:15px 0;padding:17px 12px;
+
+ box-shadow:0 0 12px #ff001b22;
+
+}
+
+.market-name{font-size:18px;font-weight:bold}
+
+.market-name small{display:block;color:#168cff;font-size:11px;margin-bottom:4px}
+
+.market-type{border-left:1px solid #481019;padding-left:17px;color:#aaa;font-size:14px}
+
+.market-type strong{display:block;color:white;font-size:21px;margin-top:3px}
+
+.select-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.field{
+
+ background:linear-gradient(145deg,#19191e,#0c0c0f);
+
+ border:1px solid #66202a;border-radius:15px;padding:14px 12px;
+
+ box-shadow:0 0 9px #ff001b15;
+
+}
+
+.field label{display:block;color:#aaa;font-size:12px;margin-bottom:8px}
+
+.field select{
+
+ width:100%;background:transparent;color:white;border:0;
+
+ outline:none;font-size:17px;font-weight:bold;
+
+}
+
+.field select option{background:#111;color:white}
+
+.time-grid{
+
+ display:grid;grid-template-columns:repeat(4,1fr);
+
+ gap:10px;margin:15px 0 20px;
+
+}
+
+.time{
+
+ padding:15px 3px;border-radius:11px;
+
+ border:1px solid #51202a;background:linear-gradient(#19191e,#0c0c0f);
+
+ color:white;font-size:13px;font-weight:bold;
+
+}
+
+.time.active{
+
+ border:1px solid #ff001b;background:#380009;
+
+ box-shadow:0 0 8px #f00,0 0 20px #f00000aa,inset 0 0 12px #f0000044;
+
+ text-shadow:0 0 9px white;
+
+}
+
+.time:disabled{opacity:.35}
+
+.analyze-wrap{position:relative;margin:25px 0 28px}
+
+.analyze{
+
+ width:100%;padding:20px 10px;border:2px solid #ff4354;
+
+ border-radius:17px;background:linear-gradient(110deg,#c90016,#ff001e,#a90012);
+
+ color:white;font-size:24px;font-weight:900;letter-spacing:2px;
+
+ box-shadow:0 0 9px #ff001b,0 0 22px #ff001b,0 0 45px #ff001b66;
+
+ text-shadow:0 0 9px white;cursor:pointer;
+
+}
+
+.analyze:disabled{opacity:.65}
+
+.analyze small{display:block;font-size:11px;letter-spacing:0;font-weight:normal;margin-top:5px}
+
+.panel{
+
+ border:1px solid #bd1025;border-radius:17px;padding:16px;
+
+ margin-bottom:16px;
+
+ background:linear-gradient(145deg,#160609,#090909 65%);
+
+ box-shadow:0 0 12px #ff001b33,0 0 30px #ff001b22,inset 0 0 20px #ff001b0d;
+
+}
+
+.heading{color:#ff263b;font-size:14px;font-weight:900;margin-bottom:13px;letter-spacing:1px;text-shadow:0 0 9px #f00}
+
+.result{
+
+ text-align:center;border:1px solid #ff1b30;border-radius:14px;
+
+ padding:15px 8px;background:radial-gradient(ellipse at center,#3c000a,#170307 70%,#100608);
+
+ box-shadow:0 0 10px #f00,0 0 22px #ff001b66,inset 0 0 18px #f0000033;
+
+}
+
+#signal{font-size:clamp(46px,13vw,68px);font-weight:900;letter-spacing:2px;line-height:1.15}
+
+.call{color:#00ef65;text-shadow:0 0 15px #00ed55}
+
+.put{color:#ff1028;text-shadow:0 0 12px #f00,0 0 30px #f00}
+
 .wait{color:#aaa}
-.reason{margin-top:13px;color:#aaa;font-size:13px;line-height:1.5}
-.indicators{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.indicator{background:#090909;border:1px solid #292929;border-radius:9px;padding:13px}
-.indicator small{display:block;color:#888;font-size:11px;margin-bottom:8px}
-.indicator strong{font-size:16px;color:white;overflow-wrap:anywhere}
-.message{color:#aaa;font-size:12px;text-align:center;line-height:1.5;margin-top:14px}
-.warning{color:#777;font-size:11px;text-align:center;line-height:1.6;padding:10px}
-.hidden{display:none}
-footer{text-align:center;color:#555;font-size:10px;margin-top:25px;letter-spacing:1px}
+
+.result-meta{font-size:14px;font-weight:bold;margin-top:8px}
+
+#reason{font-size:12px;color:#ccc;margin-top:8px;line-height:1.4}
+
+.conf-label{font-size:10px;color:#ff8792;letter-spacing:2px;margin-top:13px}
+
+#confidence{font-size:24px;font-weight:bold;color:#ff263b;text-shadow:0 0 12px #f00;margin-top:4px}
+
+.indicators{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+
+.indicator{
+
+ display:flex;align-items:center;gap:10px;
+
+ background:linear-gradient(130deg,#1b1b20,#101014);
+
+ border:1px solid #49232a;border-radius:11px;padding:12px 9px;
+
+ min-width:0;
+
+}
+
+.ind-icon{font-size:22px;color:#ff2038;text-shadow:0 0 10px #f00;min-width:25px}
+
+.indicator small{display:block;color:#aaa;font-size:11px;margin-bottom:4px}
+
+.indicator strong{display:block;font-size:14px;overflow-wrap:anywhere}
+
+.warning{
+
+ display:flex;align-items:center;gap:10px;
+
+ border:1px solid #9b1021;border-radius:11px;
+
+ padding:12px;margin-top:12px;background:#170408;
+
+ color:#ccc;font-size:11px;line-height:1.5;
+
+}
+
+.warning b{font-size:23px;color:#ff1c35}
+
+.status{font-size:11px;text-align:center;color:#aaa;margin-top:12px;min-height:15px}
+
+.hidden{display:none!important}
+
+.bottom{
+
+ position:fixed;bottom:0;left:0;right:0;z-index:5;
+
+ display:grid;grid-template-columns:repeat(4,1fr);
+
+ background:#080808;border-top:1px solid #50101a;
+
+ box-shadow:0 -5px 20px #f0000022;
+
+ padding:9px 5px 15px;
+
+}
+
+.bottom div{text-align:center;color:#999;font-size:10px;padding:5px 0}
+
+.bottom .selected{color:#ff152e;text-shadow:0 0 12px #f00;border-top:2px solid #ff152e}
+
+.bottom span{display:block;font-size:23px;margin-bottom:4px}
+
 </style>
+
 </head>
+
 <body>
-<main class="container">
+
+<main class="app">
+
 <header>
-<div class="logo">SIGNALDESK <span>AI</span></div>
-<div class="subtitle">BINARY OPTIONS ANALYZER</div>
-<div class="status">MODO EXPERIMENTAL · NORMAL</div>
+
+ <div class="brand">
+
+  <svg class="logo-icon" viewBox="0 0 80 70" fill="none">
+
+   <path d="M7 57L29 37L40 44L68 10" stroke="#ff1028" stroke-width="6" stroke-linecap="round"/>
+
+   <path d="M54 10H68V24" stroke="#ff1028" stroke-width="6"/>
+
+   <path d="M10 62V48H24V62M31 62V37H45V62M52 62V27H67V62" fill="#d90019" stroke="#ff253b" stroke-width="2"/>
+
+  </svg>
+
+  <div>
+
+   <div class="logo-text">SIGNALDESK <span>AI</span></div>
+
+   <div class="subtitle">BINARY SIGNAL INTELLIGENCE</div>
+
+  </div>
+
+ </div>
+
+ <div class="online"><i></i>ONLINE</div>
+
 </header>
 
+<div class="market">
+
+ <div class="market-name"><small>●</small>Pocket Option</div>
+
+ <div class="market-type">Mercado:<strong>NORMAL</strong></div>
+
+</div>
+
+<div class="select-grid">
+
+ <div class="field">
+
+  <label>▥ Activo</label>
+
+  <select id="symbol">
+
+   <option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option>
+
+   <option>AUD/USD</option><option>USD/CAD</option><option>EUR/GBP</option>
+
+   <option>USD/CHF</option><option>NZD/USD</option><option>EUR/JPY</option>
+
+   <option>GBP/JPY</option><option>AUD/JPY</option><option>CAD/JPY</option>
+
+   <option>CHF/JPY</option><option>EUR/CHF</option><option>GBP/CHF</option>
+
+   <option>EUR/CAD</option><option>EUR/AUD</option><option>GBP/AUD</option>
+
+   <option>AUD/NZD</option><option>NZD/JPY</option>
+
+  </select>
+
+ </div>
+
+ <div class="field">
+
+  <label>◷ Temporalidad</label>
+
+  <select id="interval">
+
+   <option value="1min">1 MIN</option>
+
+   <option value="5min" selected>5 MIN</option>
+
+   <option value="15min">15 MIN</option>
+
+   <option value="30min">30 MIN</option>
+
+   <option value="1h">1 H</option>
+
+   <option value="4h">4 H</option>
+
+  </select>
+
+ </div>
+
+</div>
+
+<div class="time-grid">
+
+ <button class="time" data-value="1min">1 MIN</button>
+
+ <button class="time active" data-value="5min">5 MIN</button>
+
+ <button class="time" data-value="15min">15 MIN</button>
+
+ <button class="time" data-value="30min">30 MIN</button>
+
+ <button class="time" data-value="1h">1 H</button>
+
+ <button class="time" data-value="4h">4 H</button>
+
+ <button class="time" disabled>5 SEG</button>
+
+ <button class="time" disabled>10 SEG</button>
+
+</div>
+
+<div class="analyze-wrap">
+
+ <button class="analyze" id="analyzeButton" onclick="analyze()">
+
+  ◉ ANALIZAR
+
+  <small>Obtener señal de trading</small>
+
+ </button>
+
+</div>
+
 <section class="panel">
-<div class="section-title">CONFIGURACIÓN DEL ANÁLISIS</div>
-<label>Mercado</label>
-<div class="market">NORMAL</div>
 
-<label for="symbol">Activo</label>
-<select id="symbol">
-<option value="EUR/USD">EUR/USD</option>
-<option value="GBP/USD">GBP/USD</option>
-<option value="USD/JPY">USD/JPY</option>
-<option value="AUD/USD">AUD/USD</option>
-<option value="USD/CAD">USD/CAD</option>
-<option value="EUR/GBP">EUR/GBP</option>
-<option value="USD/CHF">USD/CHF</option>
-<option value="NZD/USD">NZD/USD</option>
-<option value="EUR/JPY">EUR/JPY</option>
-<option value="GBP/JPY">GBP/JPY</option>
-<option value="AUD/JPY">AUD/JPY</option>
-<option value="CAD/JPY">CAD/JPY</option>
-<option value="CHF/JPY">CHF/JPY</option>
-<option value="EUR/CHF">EUR/CHF</option>
-<option value="GBP/CHF">GBP/CHF</option>
-<option value="EUR/CAD">EUR/CAD</option>
-<option value="EUR/AUD">EUR/AUD</option>
-<option value="GBP/AUD">GBP/AUD</option>
-<option value="AUD/NZD">AUD/NZD</option>
-<option value="NZD/JPY">NZD/JPY</option>
-</select>
+ <div class="heading">ÚLTIMO RESULTADO</div>
 
-<label for="interval">Temporalidad</label>
-<select id="interval">
-<option value="1min">1 minuto</option>
-<option value="5min" selected>5 minutos</option>
-<option value="15min">15 minutos</option>
-<option value="30min">30 minutos</option>
-<option value="1h">1 hora</option>
-<option value="4h">4 horas</option>
-</select>
+ <div class="result">
 
-<button id="analyzeButton" onclick="analyze()">ANALIZAR</button>
-<div class="message" id="statusMessage">Pulsa ANALIZAR para solicitar un análisis.</div>
+  <div id="signal" class="wait">---</div>
+
+  <div class="result-meta" id="resultMeta">Selecciona un activo</div>
+
+  <div id="reason">Esperando análisis del mercado</div>
+
+  <div class="conf-label">FUERZA TÉCNICA ESTIMADA</div>
+
+  <div id="confidence">--%</div>
+
+ </div>
+
+ <div class="indicators" id="indicatorsPanel">
+
+  <div class="indicator"><span class="ind-icon">∿</span><div><small>RSI</small><strong id="rsi">--</strong></div></div>
+
+  <div class="indicator"><span class="ind-icon">∿</span><div><small>EMA 20</small><strong id="ema20">--</strong></div></div>
+
+  <div class="indicator"><span class="ind-icon">∿</span><div><small>EMA 50</small><strong id="ema50">--</strong></div></div>
+
+  <div class="indicator"><span class="ind-icon">▥</span><div><small>MACD</small><strong id="macd">--</strong></div></div>
+
+  <div class="indicator"><span class="ind-icon">♦</span><div><small>ATR</small><strong id="atr">--</strong></div></div>
+
+  <div class="indicator"><span class="ind-icon">↗</span><div><small>ADX</small><strong id="adx">--</strong></div></div>
+
+ </div>
+
+ <div class="warning"><b>!</b><span>Señal experimental. No garantiza resultados ni representa una probabilidad real de acierto.</span></div>
+
+ <div class="status" id="statusMessage">Pulsa ANALIZAR para solicitar un análisis.</div>
+
 </section>
 
-<section class="panel">
-<div class="section-title">RESULTADO DEL ANÁLISIS</div>
-<div class="result">
-<div id="signal" class="signal wait">---</div>
-<div id="reason" class="reason">Esperando análisis del mercado.</div>
-</div>
-</section>
-
-<section class="panel hidden" id="indicatorsPanel">
-<div class="section-title">INDICADORES TÉCNICOS</div>
-<div class="indicators">
-<div class="indicator"><small>RSI</small><strong id="rsi">--</strong></div>
-<div class="indicator"><small>EMA 20</small><strong id="ema20">--</strong></div>
-<div class="indicator"><small>EMA 50</small><strong id="ema50">--</strong></div>
-<div class="indicator"><small>MACD HIST</small><strong id="macd">--</strong></div>
-<div class="indicator"><small>ATR</small><strong id="atr">--</strong></div>
-<div class="indicator"><small>ADX</small><strong id="adx">--</strong></div>
-</div>
-</section>
-
-<div class="warning">
-SIGNALDESK AI es una herramienta experimental. Los datos utilizados proceden de Twelve Data y no son una cotización oficial de Pocket Option. No garantiza resultados ni porcentajes de acierto. Las opciones binarias implican un riesgo elevado.
-</div>
-<footer>SIGNALDESK AI · TRADING ANALYSIS</footer>
 </main>
 
+<nav class="bottom">
+
+ <div class="selected"><span>⌂</span>Inicio</div>
+
+ <div><span>▥</span>Análisis</div>
+
+ <div><span>⚙</span>Configuración</div>
+
+ <div><span>ⓘ</span>Acerca de</div>
+
+</nav>
+
 <script>
-const API_URL = "https://signaldesk-ai-mgr7.onrender.com";
 
-async function analyze() {
-  const button = document.getElementById("analyzeButton");
-  const signal = document.getElementById("signal");
-  const reason = document.getElementById("reason");
-  const message = document.getElementById("statusMessage");
-  const symbol = document.getElementById("symbol").value;
-  const interval = document.getElementById("interval").value;
+const API_URL="https://signaldesk-ai-mgr7.onrender.com";
 
-  button.disabled = true;
-  button.textContent = "ANALIZANDO...";
-  signal.textContent = "...";
-  signal.className = "signal wait";
-  reason.textContent = "Consultando datos y calculando indicadores.";
-  message.textContent = "Conectando con el servidor...";
-  document.getElementById("indicatorsPanel").classList.add("hidden");
+function format(value){
 
-  try {
-    const url = API_URL + "/analyze?symbol=" + encodeURIComponent(symbol) +
-      "&interval=" + encodeURIComponent(interval) + "&market=NORMAL";
-    const response = await fetch(url);
-    if (!response.ok) throw new Error("El servidor respondió con error: " + response.status);
-    const data = await response.json();
-    if (!data.signal) throw new Error("El servidor no ha devuelto una señal válida.");
+ if(value===undefined||value===null)return "--";
 
-    signal.textContent = data.signal;
-    if (data.signal === "CALL") signal.className = "signal call";
-    else if (data.signal === "PUT") signal.className = "signal put";
-    else signal.className = "signal wait";
+ if(typeof value==="number")return value.toFixed(5);
 
-    reason.textContent = data.reason || "Análisis recibido.";
-    const indicators = data.indicators || {};
-    document.getElementById("rsi").textContent = format(indicators.rsi);
-    document.getElementById("ema20").textContent = format(indicators.ema20);
-    document.getElementById("ema50").textContent = format(indicators.ema50);
-    document.getElementById("macd").textContent = format(indicators.macd_hist);
-    document.getElementById("atr").textContent = format(indicators.atr);
-    document.getElementById("adx").textContent = format(indicators.adx);
-    document.getElementById("indicatorsPanel").classList.remove("hidden");
-    message.textContent = "Análisis recibido · " + symbol + " · " + interval;
-  } catch (error) {
-    signal.textContent = "ERROR";
-    signal.className = "signal wait";
-    reason.textContent = error.message;
-    message.textContent = "No se pudo completar el análisis. Comprueba la conexión del servidor y los permisos CORS.";
-  } finally {
-    button.disabled = false;
-    button.textContent = "ANALIZAR";
-  }
+ return value;
+
 }
 
-function format(value) {
-  if (value === undefined || value === null) return "--";
-  if (typeof value === "number") return value.toFixed(5);
-  return value;
+function technicalScore(data){
+
+ const d=data.indicators||{};
+
+ let up=0,down=0;
+
+ if(d.ema20>d.ema50)up++;else if(d.ema20<d.ema50)down++;
+
+ if(d.macd_hist>0)up++;else if(d.macd_hist<0)down++;
+
+ if(d.rsi>55&&d.rsi<70)up++;else if(d.rsi>30&&d.rsi<45)down++;
+
+ const agreement=Math.max(up,down)/3;
+
+ const strength=Math.min(Math.max(Number(d.adx)||0,0),40)/40;
+
+ return Math.round((data.signal==="ESPERAR"?50:70)*agreement+(data.signal==="ESPERAR"?20:30)*strength);
+
 }
-</script>
-<script>
 
-(function () {
+document.querySelectorAll(".time[data-value]").forEach(button=>{
 
-    let lastAnalysis = null;
+ button.addEventListener("click",()=>{
 
-    // Capturar los datos originales del análisis sin modificar el servidor
+  document.querySelectorAll(".time").forEach(b=>b.classList.remove("active"));
 
-    const originalFetch = window.fetch;
+  button.classList.add("active");
 
-    window.fetch = async function (...args) {
+  document.getElementById("interval").value=button.dataset.value;
 
-        const response = await originalFetch.apply(this, args);
+ });
 
-        if (String(args[0]).includes("/analyze")) {
+});
 
-            try {
+document.getElementById("interval").addEventListener("change",e=>{
 
-                const copy = response.clone();
+ document.querySelectorAll(".time").forEach(b=>{
 
-                lastAnalysis = await copy.json();
+  b.classList.toggle("active",b.dataset.value===e.target.value);
 
-            } catch (e) {
+ });
 
-                lastAnalysis = null;
+});
 
-            }
+async function analyze(){
 
-        }
+ const button=document.getElementById("analyzeButton");
 
-        return response;
+ const signal=document.getElementById("signal");
 
-    };
+ const reason=document.getElementById("reason");
 
-    // Esperar al análisis original y mostrar la puntuación
+ const status=document.getElementById("statusMessage");
 
-    const originalAnalyze = window.analyze;
+ const symbol=document.getElementById("symbol").value;
 
-    window.analyze = async function () {
+ const interval=document.getElementById("interval").value;
 
-        lastAnalysis = null;
+ button.disabled=true;
 
-        await originalAnalyze.apply(this, arguments);
+ button.innerHTML="ANALIZANDO...<small>Consultando el mercado</small>";
 
-        const box = document.getElementById("confidence");
+ signal.textContent="···";
 
-        if (!box || !lastAnalysis || !lastAnalysis.indicators) return;
+ signal.className="wait";
 
-        const d = lastAnalysis.indicators;
+ reason.textContent="Calculando indicadores técnicos...";
 
-        const signal = lastAnalysis.signal;
+ document.getElementById("confidence").textContent="--%";
 
-        let bullish = 0;
+ status.textContent="Conectando con el servidor...";
 
-        let bearish = 0;
+ try{
 
-        if (d.ema20 > d.ema50) bullish++;
+  const url=API_URL+"/analyze?symbol="+encodeURIComponent(symbol)+
 
-        else if (d.ema20 < d.ema50) bearish++;
+   "&interval="+encodeURIComponent(interval)+"&market=NORMAL";
 
-        if (d.macd_hist > 0) bullish++;
+  const response=await fetch(url);
 
-        else if (d.macd_hist < 0) bearish++;
+  const data=await response.json();
 
-        if (d.rsi > 55 && d.rsi < 70) bullish++;
+  if(!response.ok)throw new Error(data.detail||"Error del servidor");
 
-        else if (d.rsi > 30 && d.rsi < 45) bearish++;
+  if(!data.signal)throw new Error("No se recibió una señal válida");
 
-        const confluence = Math.max(bullish, bearish) / 3;
+  signal.textContent=data.signal;
 
-        const trendStrength = Math.min(Math.max(d.adx, 0), 40) / 40;
+  signal.className=data.signal==="CALL"?"call":data.signal==="PUT"?"put":"wait";
 
-        let confidence;
+  reason.textContent=data.reason||"Análisis recibido";
 
-        if (signal === "ESPERAR") {
+  document.getElementById("resultMeta").textContent=symbol+" · "+interval.toUpperCase();
 
-            confidence = Math.round(
+  const d=data.indicators||{};
 
-                50 * confluence + 20 * trendStrength
+  document.getElementById("rsi").textContent=format(d.rsi);
 
-            );
+  document.getElementById("ema20").textContent=format(d.ema20);
 
-        } else {
+  document.getElementById("ema50").textContent=format(d.ema50);
 
-            confidence = Math.round(
+  document.getElementById("macd").textContent=format(d.macd_hist);
 
-                70 * confluence + 30 * trendStrength
+  document.getElementById("atr").textContent=format(d.atr);
 
-            );
+  document.getElementById("adx").textContent=format(d.adx);
 
-        }
+  document.getElementById("confidence").textContent=technicalScore(data)+"%";
 
-        box.textContent =
+  status.textContent="Análisis completado · "+symbol+" · "+interval;
 
-            "Fuerza técnica estimada: " + confidence + "%";
+ }catch(error){
 
-        box.style.display = "block";
+  signal.textContent="ERROR";
 
-    };
+  signal.className="wait";
 
-    // Crear el espacio del porcentaje sin modificar el HTML anterior
+  reason.textContent=error.message;
 
-    const signalBox = document.getElementById("signal");
+  status.textContent="No se pudo completar el análisis. Comprueba la conexión.";
 
-    if (signalBox) {
+ }finally{
 
-        const confidence = document.createElement("div");
+  button.disabled=false;
 
-        confidence.id = "confidence";
+  button.innerHTML="◉ ANALIZAR<small>Obtener señal de trading</small>";
 
-        confidence.className = "reason";
+ }
 
-        confidence.textContent = "Fuerza técnica estimada: --";
-
-        signalBox.parentNode.insertBefore(
-
-            confidence,
-
-            signalBox.nextSibling
-
-        );
-
-    }
-
-})();
+}
 
 </script>
-<script>
 
-(function () {
-
-  const signalBox = document.getElementById("signal");
-
-  if (!signalBox) return;
-
-  let confidence = document.getElementById("confidence");
-
-  if (!confidence) {
-
-    confidence = document.createElement("span");
-
-    confidence.id = "confidence";
-
-    signalBox.parentNode.insertBefore(
-
-      confidence,
-
-      signalBox.nextSibling
-
-    );
-
-  }
-
-  confidence.style.color = "#ff1744";
-
-  confidence.style.fontSize = getComputedStyle(signalBox).fontSize;
-
-  confidence.style.fontWeight = getComputedStyle(signalBox).fontWeight;
-
-  confidence.style.display = "inline-block";
-
-  confidence.style.marginLeft = "12px";
-
-  let lastAnalysis = null;
-
-  const originalFetch = window.fetch;
-
-  window.fetch = async function (...args) {
-
-    const response = await originalFetch.apply(this, args);
-
-    if (String(args[0]).includes("/analyze")) {
-
-      try {
-
-        lastAnalysis = await response.clone().json();
-
-      } catch (e) {}
-
-    }
-
-    return response;
-
-  };
-
-  const originalAnalyze = window.analyze;
-
-  if (typeof originalAnalyze === "function") {
-
-    window.analyze = async function (...args) {
-
-      const result = await originalAnalyze.apply(this, args);
-
-      if (!lastAnalysis || !lastAnalysis.indicators) {
-
-        confidence.textContent = "";
-
-        return result;
-
-      }
-
-      const d = lastAnalysis.indicators;
-
-      let bullish = 0;
-
-      let bearish = 0;
-
-      if (d.ema20 > d.ema50) bullish++;
-
-      else if (d.ema20 < d.ema50) bearish++;
-
-      if (d.macd_hist > 0) bullish++;
-
-      else if (d.macd_hist < 0) bearish++;
-
-      if (d.rsi > 55 && d.rsi < 70) bullish++;
-
-      else if (d.rsi > 30 && d.rsi < 45) bearish++;
-
-      const confluence = Math.max(bullish, bearish) / 3;
-
-      const trendStrength = Math.min(Math.max(d.adx || 0, 0), 40) / 40;
-
-      const signal = lastAnalysis.signal;
-
-      let score;
-
-      if (signal === "ESPERAR") {
-
-        score = Math.round(50 * confluence + 20 * trendStrength);
-
-      } else {
-
-        score = Math.round(70 * confluence + 30 * trendStrength);
-
-      }
-
-      confidence.textContent = score + "%";
-
-      return result;
-
-    };
-
-  }
-
-})();
-
-</script>
-<script>
-
-(function () {
-
-  const signalBox = document.getElementById("signal");
-
-  const confidence = document.getElementById("confidence");
-
-  if (!signalBox || !confidence) return;
-
-  // Colocar el porcentaje debajo de la señal
-
-  confidence.style.display = "block";
-
-  confidence.style.color = "#ff1744";
-
-  confidence.style.fontSize = getComputedStyle(signalBox).fontSize;
-
-  confidence.style.fontWeight = "bold";
-
-  confidence.style.textAlign = "center";
-
-  confidence.style.marginLeft = "0";
-
-  confidence.style.marginTop = "8px";
-
-  // Mantener el porcentaje debajo si se actualiza el análisis
-
-  signalBox.parentNode.insertBefore(
-
-    confidence,
-
-    signalBox.nextSibling
-
-  );
-
-})();
-
-</script>
 </body>
+
 </html>
