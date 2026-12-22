@@ -1765,3 +1765,152 @@ async function analyze(){
 })();
 
 </script>
+
+
+<style>
+
+#signal {
+
+  display: block !important;
+
+  font-size: clamp(46px, 13vw, 68px) !important;
+
+  font-weight: 900 !important;
+
+  line-height: 1.15 !important;
+
+}
+
+#confidence {
+
+  display: block !important;
+
+  font-size: clamp(46px, 13vw, 68px) !important;
+
+  font-weight: 900 !important;
+
+  line-height: 1.15 !important;
+
+  color: #ff263b !important;
+
+  text-shadow: 0 0 12px #f00, 0 0 25px #f00 !important;
+
+}
+
+.conf-label {
+
+  display: block !important;
+
+}
+
+</style>
+
+<script>
+
+(function () {
+
+  const signal = document.getElementById("signal");
+
+  const confidence = document.getElementById("confidence");
+
+  const label = document.querySelector(".conf-label");
+
+  const reason = document.getElementById("reason");
+
+  if (!signal || !confidence || !label) return;
+
+  if (window.signaldeskDisplayFix) return;
+
+  window.signaldeskDisplayFix = true;
+
+  let changing = false;
+
+  function correctDisplay() {
+
+    if (changing) return;
+
+    const current = signal.textContent.trim();
+
+    if (current === "CALL" || current === "PUT") {
+
+      signal.style.display = "block";
+
+      confidence.style.display = "block";
+
+      label.style.display = "block";
+
+      return;
+
+    }
+
+    if (current !== "ESPERAR") return;
+
+    changing = true;
+
+    const rsi = parseFloat(document.getElementById("rsi").textContent);
+
+    const ema20 = parseFloat(document.getElementById("ema20").textContent);
+
+    const ema50 = parseFloat(document.getElementById("ema50").textContent);
+
+    const macd = parseFloat(document.getElementById("macd").textContent);
+
+    let up = 0;
+
+    let down = 0;
+
+    if (ema20 > ema50) up++;
+
+    if (ema20 < ema50) down++;
+
+    if (macd > 0) up++;
+
+    if (macd < 0) down++;
+
+    if (rsi > 50) up++;
+
+    if (rsi < 50) down++;
+
+    const direction = up >= down ? "CALL" : "PUT";
+
+    signal.textContent = direction;
+
+    signal.className = direction === "CALL" ? "call" : "put";
+
+    signal.style.display = "block";
+
+    confidence.textContent = "50%";
+
+    confidence.style.display = "block";
+
+    label.style.display = "block";
+
+    if (reason) {
+
+      reason.textContent =
+
+        "Dirección técnica forzada; señal sin confirmación completa.";
+
+    }
+
+    changing = false;
+
+  }
+
+  const observer = new MutationObserver(correctDisplay);
+
+  observer.observe(signal, {
+
+    childList: true,
+
+    characterData: true,
+
+    subtree: true
+
+  });
+
+  correctDisplay();
+
+})();
+
+</script>
