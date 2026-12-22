@@ -388,3 +388,67 @@ def generate_signal(df):
         return "PUT", "Confirmación bajista reforzada"
 
     return "ESPERAR", "Falta confirmación de dirección"
+
+def generate_signal(df):
+    if len(df) < 60:
+        return "ESPERAR", "Datos insuficientes"
+
+    last = df.iloc[-1]
+    prev = df.iloc[-2]
+
+    values = [
+        last["open"], last["close"], last["rsi"],
+        last["ema20"], last["ema50"], last["macd_hist"],
+        last["atr"], last["adx"], prev["ema20"],
+        prev["macd_hist"]
+    ]
+
+    if not all(np.isfinite(v) for v in values):
+        return "ESPERAR", "Indicadores incompletos"
+
+    if last["atr"] <= 0:
+        return "ESPERAR", "Volatilidad no válida"
+
+    if last["adx"] < 12:
+        return "ESPERAR", "Mercado sin tendencia suficiente"
+
+    up = 0
+    down = 0
+
+    # Tendencia EMA
+    if last["ema20"] > last["ema50"]:
+        up += 1
+    elif last["ema20"] < last["ema50"]:
+        down += 1
+
+    # Dirección de EMA20
+    if last["ema20"] > prev["ema20"]:
+        up += 1
+    elif last["ema20"] < prev["ema20"]:
+        down += 1
+
+    # MACD
+    if last["macd_hist"] > 0:
+        up += 1
+    elif last["macd_hist"] < 0:
+        down += 1
+
+    # RSI flexible
+    if last["rsi"] > 50:
+        up += 1
+    elif last["rsi"] < 50:
+        down += 1
+
+    # Dirección de la vela
+    if last["close"] > last["open"]:
+        up += 1
+    elif last["close"] < last["open"]:
+        down += 1
+
+    if up >= 3 and up > down:
+        return "CALL", "Confluencia alcista flexible"
+
+    if down >= 3 and down > up:
+        return "PUT", "Confluencia bajista flexible"
+
+    return "ESPERAR", "Señales todavía contradictorias"
