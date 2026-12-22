@@ -1261,3 +1261,382 @@ async function analyze(){
 })();
 
 </script>
+
+
+<style>
+
+/* SIGNALDESK AI - AJUSTES FINALES */
+
+#signal {
+
+  font-size: clamp(46px, 13vw, 68px) !important;
+
+  font-weight: 900 !important;
+
+  line-height: 1.15 !important;
+
+}
+
+#confidence {
+
+  font-size: clamp(46px, 13vw, 68px) !important;
+
+  font-weight: 900 !important;
+
+  line-height: 1.15 !important;
+
+  margin-top: 5px !important;
+
+  color: #ff263b !important;
+
+  text-shadow: 0 0 12px #f00, 0 0 25px #f00 !important;
+
+}
+
+.conf-label {
+
+  font-size: 10px !important;
+
+  margin-top: 8px !important;
+
+}
+
+</style>
+
+<script>
+
+(function () {
+
+  const start = document.getElementById("startAlerts");
+
+  const stop = document.getElementById("stopAlerts");
+
+  const status = document.getElementById("alertStatus");
+
+  const banner = document.getElementById("signalAlert");
+
+  const symbol = document.getElementById("symbol");
+
+  const interval = document.getElementById("interval");
+
+  if (!start || !stop || !status || !symbol || !interval) return;
+
+  // Evitar duplicar el sistema si se vuelve a cargar el bloque.
+
+  if (window.signaldeskAutoAlerts) return;
+
+  window.signaldeskAutoAlerts = true;
+
+  let active = false;
+
+  let busy = false;
+
+  let timer = null;
+
+  let lastSignal = "";
+
+  let lastKey = "";
+
+  let audio = null;
+
+  let saved = null;
+
+  function key() {
+
+    return symbol.value + "|" + interval.value;
+
+  }
+
+  function sound() {
+
+    try {
+
+      if (!audio) return;
+
+      const oscillator = audio.createOscillator();
+
+      const gain = audio.createGain();
+
+      oscillator.connect(gain);
+
+      gain.connect(audio.destination);
+
+      oscillator.frequency.value = 880;
+
+      gain.gain.value = 0.15;
+
+      oscillator.start();
+
+      oscillator.stop(audio.currentTime + 0.35);
+
+    } catch (e) {}
+
+  }
+
+  function notify(signal, pair) {
+
+    const call = signal === "CALL";
+
+    if (banner) {
+
+      banner.textContent =
+
+        (call ? "🟢 CALL · " : "🔴 PUT · ") +
+
+        pair.replace("|", " · ");
+
+      banner.className = "show " +
+
+        (call ? "call-alert" : "");
+
+    }
+
+    sound();
+
+    if ("Notification" in window &&
+
+        Notification.permission === "granted") {
+
+      try {
+
+        new Notification("SIGNALDESK AI · " + signal, {
+
+          body: pair.replace("|", " · "),
+
+          tag: "signaldesk-alert"
+
+        });
+
+      } catch (e) {}
+
+    }
+
+  }
+
+  function showSaved() {
+
+    const signal = document.getElementById("signal");
+
+    const confidence = document.getElementById("confidence");
+
+    const reason = document.getElementById("reason");
+
+    const meta = document.getElementById("resultMeta");
+
+    const label = document.querySelector(".conf-label");
+
+    if (!saved) {
+
+      signal.textContent = "---";
+
+      confidence.textContent = "--%";
+
+      signal.style.display = "none";
+
+      confidence.style.display = "none";
+
+      label.style.display = "none";
+
+      reason.textContent = "Esperando una señal CALL o PUT";
+
+      return;
+
+    }
+
+    signal.textContent = saved.signal;
+
+    signal.className = saved.signal === "CALL" ? "call" : "put";
+
+    signal.style.display = "block";
+
+    confidence.textContent = saved.confidence;
+
+    confidence.style.display = "block";
+
+    label.style.display = "block";
+
+    reason.textContent = saved.reason;
+
+    meta.textContent = saved.meta;
+
+  }
+
+  async function check() {
+
+    if (!active || busy) return;
+
+    busy = true;
+
+    const selected = key();
+
+    if (selected !== lastKey) {
+
+      lastKey = selected;
+
+      lastSignal = "";
+
+      saved = null;
+
+      if (banner) banner.className = "";
+
+    }
+
+    status.textContent =
+
+      "Vigilando " + selected.replace("|", " · ");
+
+    try {
+
+      await analyze();
+
+      if (!active || key() !== selected) return;
+
+      const signal = document.getElementById("signal").textContent.trim();
+
+      if (signal === "CALL" || signal === "PUT") {
+
+        const confidence =
+
+          document.getElementById("confidence").textContent;
+
+        saved = {
+
+          signal: signal,
+
+          confidence: confidence,
+
+          reason: document.getElementById("reason").textContent,
+
+          meta: document.getElementById("resultMeta").textContent
+
+        };
+
+        if (signal !== lastSignal) {
+
+          notify(signal, selected);
+
+        }
+
+        lastSignal = signal;
+
+      }
+
+      showSaved();
+
+      status.textContent =
+
+        "Alertas activas · Revisión cada 30 segundos";
+
+    } catch (e) {
+
+      showSaved();
+
+      status.textContent = "Error de conexión. Se reintentará.";
+
+    } finally {
+
+      busy = false;
+
+      if (active) timer = setTimeout(check, 30000);
+
+    }
+
+  }
+
+  start.addEventListener("click", async function () {
+
+    if (active) return;
+
+    active = true;
+
+    lastSignal = "";
+
+    lastKey = key();
+
+    try {
+
+      const Audio = window.AudioContext || window.webkitAudioContext;
+
+      if (Audio) {
+
+        audio = new Audio();
+
+        await audio.resume();
+
+      }
+
+    } catch (e) {}
+
+    if ("Notification" in window &&
+
+        Notification.permission === "default") {
+
+      try {
+
+        await Notification.requestPermission();
+
+      } catch (e) {}
+
+    }
+
+    start.disabled = true;
+
+    start.textContent = "● ALERTAS ACTIVAS";
+
+    check();
+
+  });
+
+  stop.addEventListener("click", function () {
+
+    active = false;
+
+    clearTimeout(timer);
+
+    start.disabled = false;
+
+    start.textContent = "▶ ACTIVAR ALERTAS";
+
+    status.textContent = "Alertas automáticas apagadas";
+
+    if (audio) {
+
+      try { audio.close(); } catch (e) {}
+
+      audio = null;
+
+    }
+
+  });
+
+  function changeSelection() {
+
+    if (!active) return;
+
+    lastKey = key();
+
+    lastSignal = "";
+
+    saved = null;
+
+    if (banner) banner.className = "";
+
+    if (!busy) {
+
+      clearTimeout(timer);
+
+      check();
+
+    }
+
+  }
+
+  symbol.addEventListener("change", changeSelection);
+
+  interval.addEventListener("change", changeSelection);
+
+  showSaved();
+
+})();
+
+</script>
