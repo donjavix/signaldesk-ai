@@ -452,3 +452,102 @@ def generate_signal(df):
         return "PUT", "Confluencia bajista flexible"
 
     return "ESPERAR", "Señales todavía contradictorias"
+
+def generate_signal(df):
+    """
+    Analisis experimental optimizado para temporalidades de 1 y 5 minutos.
+    Utiliza la ultima vela cerrada para evitar señales sobre velas en formacion.
+    """
+
+    if len(df) < 60:
+        return "ESPERAR", "Datos insuficientes para analizar"
+
+    close = df["close"]
+
+    # EMA rapida para movimientos cortos
+    ema9 = close.ewm(span=9, adjust=False).mean()
+
+    # Usamos la ultima vela cerrada
+    last = df.iloc[-2]
+    prev = df.iloc[-3]
+    prev2 = df.iloc[-4]
+
+    ema9_now = ema9.iloc[-2]
+    ema9_prev = ema9.iloc[-3]
+
+    values = [
+        last["open"], last["close"], last["rsi"],
+        last["ema20"], last["ema50"], last["macd_hist"],
+        last["atr"], last["adx"],
+        prev["close"], prev["macd_hist"],
+        ema9_now, ema9_prev, prev2["close"]
+    ]
+
+    if not all(np.isfinite(v) for v in values):
+        return "ESPERAR", "Indicadores incompletos"
+
+    if last["atr"] <= 0:
+        return "ESPERAR", "Volatilidad no valida"
+
+    if last["adx"] < 10:
+        return "ESPERAR", "Mercado lateral o sin fuerza"
+
+    # Evitar entrar cuando el precio ya se ha alejado demasiado
+    distance = abs(last["close"] - ema9_now)
+
+    if distance > last["atr"] * 1.8:
+        return "ESPERAR", "Movimiento demasiado extendido"
+
+    up = 0
+    down = 0
+
+    # 1. Tendencia principal
+    if last["ema20"] > last["ema50"]:
+        up += 1
+    elif last["ema20"] < last["ema50"]:
+        down += 1
+
+    # 2. Direccion de EMA9
+    if ema9_now > ema9_prev:
+        up += 1
+    elif ema9_now < ema9_prev:
+        down += 1
+
+    # 3. Posicion del precio respecto a EMA9
+    if last["close"] > ema9_now:
+        up += 1
+    elif last["close"] < ema9_now:
+        down += 1
+
+    # 4. MACD
+    if last["macd_hist"] > 0:
+        up += 1
+    elif last["macd_hist"] < 0:
+        down += 1
+
+    # 5. RSI
+    if 51 <= last["rsi"] <= 70:
+        up += 1
+    elif 30 <= last["rsi"] <= 49:
+        down += 1
+
+    # 6. Confirmacion de movimiento de las velas
+    if last["close"] > last["open"] and last["close"] > prev["close"]:
+        up += 1
+    elif last["close"] < last["open"] and last["close"] < prev["close"]:
+        down += 1
+
+    # 7. Aceleracion del MACD
+    if last["macd_hist"] > prev["macd_hist"]:
+        up += 1
+    elif last["macd_hist"] < prev["macd_hist"]:
+        down += 1
+
+    # Se exige mayoria y ventaja clara
+    if up >= 4 and up - down >= 2:
+        return "CALL", "Confluencia tecnica alcista"
+
+    if down >= 4 and down - up >= 2:
+        return "PUT", "Confluencia tecnica bajista"
+
+    return "ESPERAR", "No hay confirmacion suficiente"
