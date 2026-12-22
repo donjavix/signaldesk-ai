@@ -1640,3 +1640,128 @@ async function analyze(){
 })();
 
 </script>
+
+
+<style>
+
+#signal {
+
+  font-size: clamp(46px, 13vw, 68px) !important;
+
+  font-weight: 900 !important;
+
+  line-height: 1.15 !important;
+
+}
+
+#confidence {
+
+  font-size: clamp(46px, 13vw, 68px) !important;
+
+  font-weight: 900 !important;
+
+  line-height: 1.15 !important;
+
+  margin-top: 5px !important;
+
+}
+
+.conf-label {
+
+  font-size: 10px !important;
+
+}
+
+</style>
+
+<script>
+
+(function () {
+
+  if (window.signaldeskForcedDirection) return;
+
+  window.signaldeskForcedDirection = true;
+
+  const originalAnalyze = window.analyze;
+
+  window.analyze = async function () {
+
+    await originalAnalyze();
+
+    const signal = document.getElementById("signal");
+
+    const confidence = document.getElementById("confidence");
+
+    const reason = document.getElementById("reason");
+
+    const current = signal.textContent.trim();
+
+    // No convertir errores en señales.
+
+    if (current === "ERROR" || current === "---") return;
+
+    if (current === "ESPERAR") {
+
+      const rsi = parseFloat(
+
+        document.getElementById("rsi").textContent
+
+      );
+
+      const ema20 = parseFloat(
+
+        document.getElementById("ema20").textContent
+
+      );
+
+      const ema50 = parseFloat(
+
+        document.getElementById("ema50").textContent
+
+      );
+
+      const macd = parseFloat(
+
+        document.getElementById("macd").textContent
+
+      );
+
+      let up = 0;
+
+      let down = 0;
+
+      if (ema20 > ema50) up++;
+
+      if (ema20 < ema50) down++;
+
+      if (macd > 0) up++;
+
+      if (macd < 0) down++;
+
+      if (rsi > 50) up++;
+
+      if (rsi < 50) down++;
+
+      signal.textContent = up >= down ? "CALL" : "PUT";
+
+      signal.className = up >= down ? "call" : "put";
+
+      confidence.textContent = "50%";
+
+      reason.textContent =
+
+        "Dirección técnica forzada. No hay señal confirmada.";
+
+    }
+
+    signal.style.display = "block";
+
+    confidence.style.display = "block";
+
+    document.querySelector(".conf-label").style.display = "block";
+
+  };
+
+})();
+
+</script>
