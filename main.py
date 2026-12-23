@@ -551,3 +551,210 @@ def generate_signal(df):
         return "PUT", "Confluencia tecnica bajista"
 
     return "ESPERAR", "No hay confirmacion suficiente"
+
+def generate_signal(df):
+    """
+    Analisis experimental para 1 y 5 minutos.
+    Incluye EMA9, impulso reciente, soportes y resistencias.
+    Utiliza la ultima vela cerrada.
+    """
+
+    if len(df) < 60:
+        return "ESPERAR", "Datos insuficientes"
+
+    required_columns = [
+        "open", "high", "low", "close",
+        "rsi", "macd_hist", "adx", "atr", "ema20", "ema50"
+    ]
+
+    if any(col not in df.columns for col in required_columns):
+        return "ESPERAR", "Faltan datos para el analisis"
+
+    close = df["close"]
+    ema9 = close.ewm(span=9, adjust=False).mean()
+
+    last = df.iloc[-2]
+    prev = df.iloc[-3]
+    prev2 = df.iloc[-4]
+
+    e9 = ema9.iloc[-2]
+    e9_prev = ema9.iloc[-3]
+
+    values = [
+        last["close"], last["open"], last["high"], last["low"],
+        last["rsi"], last["macd_hist"], last["adx"], last["atr"],
+        last["ema20"], last["ema50"],
+        prev["close"], prev["macd_hist"],
+        prev2["close"], e9, e9_prev
+    ]
+
+    if any(pd.isna(v) for v in values):
+        return "ESPERAR", "Indicadores incompletos"
+
+    atr = float(last["atr"])
+    price = float(last["close"])
+
+    if atr <= 0 or last["adx"] < 8:
+        return "ESPERAR", "Mercado sin fuerza suficiente"
+
+    # ---------------------------------
+    # SOPORTES Y RESISTENCIAS
+    # Buscamos maximos y minimos locales
+    # de las velas anteriores.
+    # ---------------------------------
+
+    history = df.iloc[-42:-2].copy()
+
+    pivot_lows = history[
+        history["low"] ==
+        history["low"].rolling(5, center=True).min()
+    ]["low"].dropna()
+
+    pivot_highs = history[
+        history["high"] ==
+        history["high"].rolling(5, center=True).max()
+    ]["high"].dropna()
+
+    supports = pivot_lows[pivot_lows < price]
+    resistances = pivot_highs[pivot_highs > price]
+
+    support = (
+        float(supports.max()) if not supports.empty
+        else float(history["low"].min())
+    )
+
+    resistance = (
+        float(resistances.min()) if not resistances.empty
+        else float(history["high"].max())
+    )
+
+    if support >= price:
+        support = None
+
+    if resistance <= price:
+        resistance = None
+
+    near_support = (
+        support is not None
+        and price - support <= atr * 0.5
+    )
+
+    near_resistance = (
+        resistance is not None
+        and resistance - price <= atr * 0.5
+    )
+
+    # Rupturas: el cierre atraviesa el nivel
+    breakout_up = (
+        resistance is not None
+        and price > resistance
+        and float(prev["close"]) <= resistance
+    )
+
+    breakout_down = (
+        support is not None
+        and price < support
+        and float(prev["close"]) >= support
+    )
+
+    # Rechazos en soporte y resistencia
+    bounce_up = (
+        near_support
+        and last["close"] > last["open"]
+        and last["close"] > prev["close"]
+    )
+
+    bounce_down = (
+        near_resistance
+        and last["close"] < last["open"]
+        and last["close"] < prev["close"]
+    )
+
+    # ---------------------------------
+    # PUNTUACION DEL IMPULSO
+    # ---------------------------------
+
+    up = 0
+    down = 0
+
+    if e9 > e9_prev:
+        up += 1
+    elif e9 < e9_prev:
+        down += 1
+
+    if price > e9:
+        up += 1
+    elif price < e9:
+        down += 1
+
+    if last["close"] > prev["close"] > prev2["close"]:
+        up += 2
+    elif last["close"] < prev["close"] < prev2["close"]:
+        down += 2
+
+    if last["close"] > last["open"]:
+        up += 1
+    elif last["close"] < last["open"]:
+        down += 1
+
+    if last["macd_hist"] > prev["macd_hist"]:
+        up += 1
+    elif last["macd_hist"] < prev["macd_hist"]:
+        down += 1
+
+    if last["rsi"] > 52:
+        up += 1
+    elif last["rsi"] < 48:
+        down += 1
+
+    # La tendencia general aporta contexto
+    if last["ema20"] > last["ema50"]:
+        up += 1
+    elif last["ema20"] < last["ema50"]:
+        down += 1
+
+    # Los soportes y resistencias aportan confirmacion
+    if bounce_up:
+        up += 2
+
+    if bounce_down:
+        down += 2
+
+    if breakout_up:
+        up += 2
+
+    if breakout_down:
+        down += 2
+
+    # Evitar perseguir movimientos demasiado extendidos
+    if abs(price - e9) > atr * 2:
+        return "ESPERAR", "Precio demasiado alejado de EMA9"
+
+    # No comprar directamente contra una resistencia cercana
+    if near_resistance and not breakout_up:
+        if down >= 5 and down - up >= 2:
+            return "PUT", "Rechazo bajista en zona de resistencia"
+        return "ESPERAR", "Resistencia cercana: esperar rechazo o ruptura"
+
+    # No vender directamente contra un soporte cercano
+    if near_support and not breakout_down:
+        if up >= 5 and up - down >= 2:
+            return "CALL", "Rebote alcista en zona de soporte"
+        return "ESPERAR", "Soporte cercano: esperar rebote o ruptura"
+
+    # Señales finales
+    if up >= 5 and up - down >= 3:
+        if breakout_up:
+            return "CALL", "Ruptura alcista de resistencia"
+        if bounce_up:
+            return "CALL", "Rebote alcista confirmado en soporte"
+        return "CALL", "Impulso alcista con varias confirmaciones"
+
+    if down >= 5 and down - up >= 3:
+        if breakout_down:
+            return "PUT", "Ruptura bajista de soporte"
+        if bounce_down:
+            return "PUT", "Rechazo bajista en resistencia"
+        return "PUT", "Impulso bajista con varias confirmaciones"
+
+    return "ESPERAR", "Sin confirmacion suficiente"
