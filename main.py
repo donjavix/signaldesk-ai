@@ -138,6 +138,41 @@ def calculate_indicators(df):
     return df
 
 
+# Acierto medido en la vela siguiente (EUR/USD, 1 sep - 13 nov 2026):
+# temporalidad -> patron -> (porcentaje, numero de casos)
+PATTERN_STATS = {'1min': {'Marubozu bajista': (49.5, 3528), 'Tres velas rojas': (50.2, 5938), 'Marubozu alcista': (50.1, 3219), 'Estrella fugaz': (48.9, 1594), 'Tres velas verdes': (48.8, 5543), 'Envolvente alcista': (48.9, 3613), 'Envolvente bajista': (50.5, 3900), 'Martillo': (45.8, 1603)}, '5min': {'Martillo': (52.7, 334), 'Envolvente bajista': (51.4, 974), 'Envolvente alcista': (50.4, 983), 'Marubozu alcista': (53.7, 350), 'Tres velas rojas': (52.3, 1689), 'Marubozu bajista': (51.2, 406), 'Tres velas verdes': (45.8, 1334), 'Estrella fugaz': (49.0, 367)}, '15min': {'Tres velas verdes': (44.8, 464), 'Tres velas rojas': (49.4, 549), 'Martillo': (50.4, 139), 'Marubozu bajista': (49.1, 116), 'Envolvente bajista': (51.3, 380), 'Envolvente alcista': (43.1, 332), 'Marubozu alcista': (45.7, 94), 'Estrella fugaz': (50.9, 110)}, '30min': {'Envolvente bajista': (53.5, 200), 'Tres velas rojas': (47.3, 275), 'Martillo': (43.0, 86), 'Envolvente alcista': (38.6, 176), 'Estrella fugaz': (51.6, 64), 'Tres velas verdes': (45.0, 218), 'Marubozu bajista': (47.7, 44), 'Marubozu alcista': (45.5, 33)}, '1h': {'Tres velas rojas': (46.7, 150), 'Tres velas verdes': (45.6, 114), 'Envolvente bajista': (49.5, 103), 'Envolvente alcista': (47.0, 83), 'Estrella fugaz': (79.2, 24), 'Marubozu bajista': (60.0, 15), 'Martillo': (41.2, 34), 'Marubozu alcista': (40.0, 15)}, '4h': {'Envolvente bajista': (40.0, 30), 'Tres velas rojas': (65.9, 41), 'Envolvente alcista': (62.5, 16), 'Tres velas verdes': (45.5, 33), 'Estrella fugaz': (71.4, 7), 'Martillo': (33.3, 12), 'Marubozu bajista': (40.0, 5), 'Marubozu alcista': (25.0, 4)}}
+
+
+def detect_pattern(df):
+    """Patron de la ultima vela cerrada: (nombre, CALL o PUT) o None."""
+    o, h, l, c = (
+        [float(x) for x in df[k].iloc[-6:-1]]
+        for k in ("open", "high", "low", "close")
+    )
+    b = [round(c[i] - o[i], 6) for i in range(5)]
+    body, rng = abs(b[4]), round(h[4] - l[4], 6)
+    upper = h[4] - max(o[4], c[4])
+    lower = min(o[4], c[4]) - l[4]
+
+    if body > 0 and lower >= 2 * body and upper <= body and c[3] < c[0]:
+        return "Martillo", "CALL"
+    if body > 0 and upper >= 2 * body and lower <= body and c[3] > c[0]:
+        return "Estrella fugaz", "PUT"
+    if (b[4] > 0 > b[3] and c[4] > o[3] and o[4] <= c[3]
+            and body > abs(b[3])):
+        return "Envolvente alcista", "CALL"
+    if (b[4] < 0 < b[3] and c[4] < o[3] and o[4] >= c[3]
+            and body > abs(b[3])):
+        return "Envolvente bajista", "PUT"
+    if rng > 0 and body >= rng * 0.9:
+        return ("Marubozu alcista", "CALL") if b[4] > 0 else ("Marubozu bajista", "PUT")
+    if all(x > 0 for x in b[2:]):
+        return "Tres velas verdes", "CALL"
+    if all(x < 0 for x in b[2:]):
+        return "Tres velas rojas", "PUT"
+    return None
+
+
 def generate_signal(df):
     """
     Analisis experimental para 1 y 5 minutos.
@@ -328,7 +363,25 @@ def analyze(
     df = get_candles(symbol, interval)
     df = calculate_indicators(df)
 
-    signal, reason = generate_signal(df)
+    rule_signal, rule_reason = generate_signal(df)
+    pattern = detect_pattern(df)
+
+    if pattern is None:
+        signal, reason = "ESPERAR", "Sin patrón en la última vela cerrada"
+    else:
+        name, signal = pattern
+        reason = "Patrón: " + name + ". "
+        rate, cases = PATTERN_STATS.get(interval, {}).get(name, (None, 0))
+        if cases < 100:
+            reason += "Pocos casos para medir su acierto."
+        else:
+            reason += f"Acierto histórico {rate} % en {cases} casos"
+            reason += " (mínimo necesario 52,1 %)."
+        if rule_signal == signal:
+            reason += " Coincide con las reglas de tendencia."
+        else:
+            reason += " Las reglas de tendencia no lo confirman."
+
     last = df.iloc[-2]  # misma vela cerrada que usa la señal
 
     return {
