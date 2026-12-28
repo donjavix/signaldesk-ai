@@ -220,120 +220,48 @@ def generate_signal(df):
         and 0 <= resistance - price <= atr * 0.5
     )
 
-    # Rupturas: el cierre atraviesa el nivel
-    breakout_up = (
-        resistance is not None
-        and price > resistance
-        and float(prev["close"]) <= resistance
-    )
-
-    breakout_down = (
-        support is not None
-        and price < support
-        and float(prev["close"]) >= support
-    )
-
-    # Rechazos en soporte y resistencia
-    bounce_up = (
-        near_support
-        and last["close"] > last["open"]
-        and last["close"] > prev["close"]
-    )
-
-    bounce_down = (
-        near_resistance
-        and last["close"] < last["open"]
-        and last["close"] < prev["close"]
-    )
-
     # ---------------------------------
-    # PUNTUACION DEL IMPULSO
+    # REGLAS DE ENTRADA
+    # Todas las condiciones son obligatorias.
     # ---------------------------------
 
-    up = 0
-    down = 0
+    if last["adx"] < 20:
+        return "ESPERAR", "Tendencia sin fuerza (ADX menor de 20)"
 
-    if e9 > e9_prev:
-        up += 1
-    elif e9 < e9_prev:
-        down += 1
-
-    if price > e9:
-        up += 1
-    elif price < e9:
-        down += 1
-
-    if last["close"] > prev["close"] > prev2["close"]:
-        up += 2
-    elif last["close"] < prev["close"] < prev2["close"]:
-        down += 2
-
-    if last["close"] > last["open"]:
-        up += 1
-    elif last["close"] < last["open"]:
-        down += 1
-
-    if last["macd_hist"] > prev["macd_hist"]:
-        up += 1
-    elif last["macd_hist"] < prev["macd_hist"]:
-        down += 1
-
-    if last["rsi"] > 52:
-        up += 1
-    elif last["rsi"] < 48:
-        down += 1
-
-    # La tendencia general aporta contexto
-    if last["ema20"] > last["ema50"]:
-        up += 1
-    elif last["ema20"] < last["ema50"]:
-        down += 1
-
-    # Los soportes y resistencias aportan confirmacion
-    if bounce_up:
-        up += 2
-
-    if bounce_down:
-        down += 2
-
-    if breakout_up:
-        up += 2
-
-    if breakout_down:
-        down += 2
-
-    # Evitar perseguir movimientos demasiado extendidos
-    if abs(price - e9) > atr * 2:
+    if abs(price - e9) > atr * 1.2:
         return "ESPERAR", "Precio demasiado alejado de EMA9"
 
-    # No comprar directamente contra una resistencia cercana
-    if near_resistance and not breakout_up:
-        if down >= 5 and down - up >= 2:
-            return "PUT", "Rechazo bajista en zona de resistencia"
-        return "ESPERAR", "Resistencia cercana: esperar rechazo o ruptura"
+    trend_up = last["ema20"] > last["ema50"] and price > last["ema20"]
+    trend_down = last["ema20"] < last["ema50"] and price < last["ema20"]
 
-    # No vender directamente contra un soporte cercano
-    if near_support and not breakout_down:
-        if up >= 5 and up - down >= 2:
-            return "CALL", "Rebote alcista en zona de soporte"
-        return "ESPERAR", "Soporte cercano: esperar rebote o ruptura"
+    if not (trend_up or trend_down):
+        return "ESPERAR", "Sin tendencia clara entre precio y medias"
 
-    # Señales finales
-    if up >= 5 and up - down >= 3:
-        if breakout_up:
-            return "CALL", "Ruptura alcista de resistencia"
-        if bounce_up:
-            return "CALL", "Rebote alcista confirmado en soporte"
-        return "CALL", "Impulso alcista con varias confirmaciones"
+    if trend_up:
+        if near_resistance:
+            return "ESPERAR", "Resistencia demasiado cerca"
 
-    if down >= 5 and down - up >= 3:
-        if breakout_down:
-            return "PUT", "Ruptura bajista de soporte"
-        if bounce_down:
-            return "PUT", "Rechazo bajista en resistencia"
-        return "PUT", "Impulso bajista con varias confirmaciones"
+        if (
+            e9 > e9_prev
+            and last["close"] > last["open"]
+            and last["macd_hist"] > prev["macd_hist"]
+            and 50 <= last["rsi"] <= 68
+        ):
+            return "CALL", "A favor de la tendencia alcista"
 
-    return "ESPERAR", "Sin confirmacion suficiente"
+    if trend_down:
+        if near_support:
+            return "ESPERAR", "Soporte demasiado cerca"
+
+        if (
+            e9 < e9_prev
+            and last["close"] < last["open"]
+            and last["macd_hist"] < prev["macd_hist"]
+            and 32 <= last["rsi"] <= 50
+        ):
+            return "PUT", "A favor de la tendencia bajista"
+
+    return "ESPERAR", "Falta confirmación de la vela"
 
 
 @app.get("/")
