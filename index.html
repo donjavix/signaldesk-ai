@@ -6,319 +6,79 @@
 
 <meta charset="UTF-8">
 
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 
 <meta name="theme-color" content="#050505">
 
 <title>SIGNALDESK AI</title>
 
 <style>
-
-:root{
-
- --red:#ff071c;
-
- --red2:#ff263b;
-
- --dark:#050505;
-
- --panel:#111115;
-
- --green:#00ed55;
-
-}
-
-*{box-sizing:border-box}
-
-body{
-
- margin:0;background:#050505;color:#fff;
-
- font-family:Arial,Helvetica,sans-serif;
-
- padding:12px 14px 100px;
-
-}
-
-.app{max-width:520px;margin:auto}
-
-header{
-
- display:flex;align-items:center;justify-content:space-between;
-
- gap:8px;padding:12px 4px 20px;
-
- border-bottom:1px solid #65000c;
-
-}
-
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
-
-.logo-icon{width:62px;height:58px;flex-shrink:0}
-
-.logo-text{font-size:clamp(19px,5vw,27px);font-weight:900;white-space:nowrap}
-
-.logo-text span{color:var(--red);text-shadow:0 0 12px var(--red),0 0 25px #f00}
-
-.subtitle{font-size:9px;color:#aaa;letter-spacing:2px;margin-top:5px}
-
-.online{
-
- color:#00ef54;border:1px solid #075b20;border-radius:30px;
-
- padding:11px 13px;font-size:12px;font-weight:bold;white-space:nowrap;
-
- box-shadow:0 0 12px #00ed5522;
-
-}
-
-.online i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#00ed55;margin-right:5px}
-
-.market{
-
- display:grid;grid-template-columns:1.4fr 1fr;
-
- border:1px solid #8e0715;border-radius:15px;
-
- background:linear-gradient(110deg,#111115,#080808);
-
- margin:15px 0;padding:17px 12px;
-
- box-shadow:0 0 12px #ff001b22;
-
-}
-
-.market-name{font-size:18px;font-weight:bold}
-
-.market-name small{display:block;color:#168cff;font-size:11px;margin-bottom:4px}
-
-.market-type{border-left:1px solid #481019;padding-left:17px;color:#aaa;font-size:14px}
-
-.market-type strong{display:block;color:white;font-size:21px;margin-top:3px}
-
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#ff1024;--line:#5c1119;--card:#141318;--muted:#a9a9b4}
+body{background:radial-gradient(120% 60% at 50% 30%,#1d0407,#050405 70%) fixed #050405;color:#f2f2f4;font-family:Roboto,-apple-system,system-ui,sans-serif;padding:max(8px,env(safe-area-inset-top)) 12px 92px}
+.app{max-width:430px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.ic{width:26px;height:26px;color:var(--red);flex:none}
+header{display:flex;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid var(--line);border-radius:0 0 22px 22px}
+.logo{width:48px;height:44px;flex:none}
+.title{flex:1;min-width:0}.logo-text{font-size:clamp(17px,5.4vw,22px);font-weight:800;white-space:nowrap}.logo-text span{color:var(--red);font-style:italic}
+.subtitle{font-size:clamp(8px,2.4vw,10px);color:var(--muted);letter-spacing:.8px;white-space:nowrap}
+.online{border:1px solid #0d4a17;background:#061a09;color:#14f52a;border-radius:99px;padding:6px 10px;font-size:11px;font-weight:700;white-space:nowrap}
+.online i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#14f52a;margin-right:5px}
+.market,.field,.panel{border:1px solid var(--line);background:linear-gradient(160deg,#17070a,#0c0b0e 60%);border-radius:18px}
+.market{display:flex;align-items:center;padding:10px 16px}
+.market-name{flex:1.5;display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600;border-right:1px solid var(--line)}
+.po{width:30px;height:30px;border-radius:50%;background:#1677ff}
+.market-type{flex:1;padding-left:16px;font-size:12px;color:var(--muted);position:relative}.market-type strong{display:block;color:#fff;font-size:17px}
+.chev{position:relative}.chev:after{content:"";position:absolute;right:6px;top:50%;width:9px;height:9px;border:solid var(--red);border-width:0 2.5px 2.5px 0;transform:translateY(-75%) rotate(45deg);pointer-events:none}
 .select-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-
-.field{
-
- background:linear-gradient(145deg,#19191e,#0c0c0f);
-
- border:1px solid #66202a;border-radius:15px;padding:14px 12px;
-
- box-shadow:0 0 9px #ff001b15;
-
-}
-
-.field label{display:block;color:#aaa;font-size:12px;margin-bottom:8px}
-
-.field select{
-
- width:100%;background:transparent;color:white;border:0;
-
- outline:none;font-size:17px;font-weight:bold;
-
-}
-
-.field select option{background:#111;color:white}
-
-.time-grid{
-
- display:grid;grid-template-columns:repeat(4,1fr);
-
- gap:10px;margin:15px 0 20px;
-
-}
-
-.time{
-
- padding:15px 3px;border-radius:11px;
-
- border:1px solid #51202a;background:linear-gradient(#19191e,#0c0c0f);
-
- color:white;font-size:13px;font-weight:bold;
-
-}
-
-.time.active{
-
- border:1px solid #ff001b;background:#380009;
-
- box-shadow:0 0 8px #f00,0 0 20px #f00000aa,inset 0 0 12px #f0000044;
-
- text-shadow:0 0 9px white;
-
-}
-
-.time:disabled{opacity:.35}
-
-.analyze-wrap{position:relative;margin:25px 0 28px}
-
-.analyze{
-
- width:100%;padding:20px 10px;border:2px solid #ff4354;
-
- border-radius:17px;background:linear-gradient(110deg,#c90016,#ff001e,#a90012);
-
- color:white;font-size:24px;font-weight:900;letter-spacing:2px;
-
- box-shadow:0 0 9px #ff001b,0 0 22px #ff001b,0 0 45px #ff001b66;
-
- text-shadow:0 0 9px white;cursor:pointer;
-
-}
-
-.analyze:disabled{opacity:.65}
-
-.analyze small{display:block;font-size:11px;letter-spacing:0;font-weight:normal;margin-top:5px}
-
-.panel{
-
- border:1px solid #bd1025;border-radius:17px;padding:16px;
-
- margin-bottom:16px;
-
- background:linear-gradient(145deg,#160609,#090909 65%);
-
- box-shadow:0 0 12px #ff001b33,0 0 30px #ff001b22,inset 0 0 20px #ff001b0d;
-
-}
-
-.heading{color:#ff263b;font-size:14px;font-weight:900;margin-bottom:13px;letter-spacing:1px;text-shadow:0 0 9px #f00}
-
-.result{
-
- text-align:center;border:1px solid #ff1b30;border-radius:14px;
-
- padding:15px 8px;background:radial-gradient(ellipse at center,#3c000a,#170307 70%,#100608);
-
- box-shadow:0 0 10px #f00,0 0 22px #ff001b66,inset 0 0 18px #f0000033;
-
-}
-
-#signal{font-size:clamp(46px,13vw,68px);font-weight:900;letter-spacing:2px;line-height:1.15}
-
-.call{color:#00ef65;text-shadow:0 0 15px #00ed55}
-
-.put{color:#ff1028;text-shadow:0 0 12px #f00,0 0 30px #f00}
-
-.wait{color:#aaa}
-
-.result-meta{font-size:14px;font-weight:bold;margin-top:8px}
-
-#reason{font-size:12px;color:#ccc;margin-top:8px;line-height:1.4}
-
-.conf-label{font-size:10px;color:#ff8792;letter-spacing:2px;margin-top:13px}
-
-#confidence{font-size:24px;font-weight:bold;color:#ff263b;text-shadow:0 0 12px #f00;margin-top:4px}
-
-.indicators{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
-
-.indicator{
-
- display:flex;align-items:center;gap:10px;
-
- background:linear-gradient(130deg,#1b1b20,#101014);
-
- border:1px solid #49232a;border-radius:11px;padding:12px 9px;
-
- min-width:0;
-
-}
-
-.ind-icon{font-size:22px;color:#ff2038;text-shadow:0 0 10px #f00;min-width:25px}
-
-.indicator small{display:block;color:#aaa;font-size:11px;margin-bottom:4px}
-
-.indicator strong{display:block;font-size:14px;overflow-wrap:anywhere}
-
-.warning{
-
- display:flex;align-items:center;gap:10px;
-
- border:1px solid #9b1021;border-radius:11px;
-
- padding:12px;margin-top:12px;background:#170408;
-
- color:#ccc;font-size:11px;line-height:1.5;
-
-}
-
-.warning b{font-size:23px;color:#ff1c35}
-
-.status{font-size:11px;text-align:center;color:#aaa;margin-top:12px;min-height:15px}
-
-.hidden{display:none!important}
-
-.bottom{
-
- position:fixed;bottom:0;left:0;right:0;z-index:5;
-
- display:grid;grid-template-columns:repeat(4,1fr);
-
- background:#080808;border-top:1px solid #50101a;
-
- box-shadow:0 -5px 20px #f0000022;
-
- padding:9px 5px 15px;
-
-}
-
-.bottom div{text-align:center;color:#999;font-size:10px;padding:5px 0}
-
-.bottom .selected{color:#ff152e;text-shadow:0 0 12px #f00;border-top:2px solid #ff152e}
-
-.bottom span{display:block;font-size:23px;margin-bottom:4px}
-
+.field{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.field>div{flex:1;min-width:0}.field label{font-size:12px;color:var(--muted)}
+select{appearance:none;-webkit-appearance:none;width:100%;background:transparent;border:0;color:#fff;font:700 17px inherit;font-family:inherit;outline:none}option{background:#111}
+.time-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+button{font-family:inherit;color:#fff;cursor:pointer}
+.time{height:44px;border-radius:10px;border:1px solid #3a161c;background:var(--card);font-size:13px;font-weight:600}
+.time.active{border:2px solid var(--red);background:#3a060c;box-shadow:0 0 12px #ff102499,inset 0 0 14px #ff102455}
+.analyze-wrap{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.arrows{color:#a80d1a;font-size:42px;font-weight:700;letter-spacing:-6px;line-height:1;padding-right:6px}
+.analyze{flex:1;max-width:300px;display:flex;align-items:center;justify-content:center;gap:14px;padding:14px;border-radius:18px;border:2px solid var(--red);background:linear-gradient(#b00716,#5a030b);box-shadow:0 0 18px #ff1024aa}
+.analyze b{display:block;font-size:27px;letter-spacing:.5px}.analyze small{display:block;font-size:12px}.analyze:disabled{opacity:.7}
+.mag{width:46px;height:46px}
+.panel{padding:12px;border-radius:22px}
+.heading{color:var(--red);font-weight:800;font-size:15px;margin:0 6px 10px}
+.result{text-align:center;padding:12px 8px;border-radius:14px;border:1px solid #8f1420;background:radial-gradient(#3d070d,#1c0508);box-shadow:inset 0 0 22px #ff102433}
+#signal{display:flex;align-items:center;justify-content:center;gap:22px;font-size:68px;font-weight:900;line-height:1.05;color:#8b8b95}
+#signal.put{color:var(--red);text-shadow:0 0 14px #ff102488}#signal.call{color:#14e05a;text-shadow:0 0 14px #14e05a88}
+#signal.put:before,#signal.call:before{content:"";width:58px;height:44px;background:currentColor;clip-path:polygon(0 0,100% 0,50% 100%)}
+#signal.call:before{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.result-meta{font-size:19px;font-weight:700}#reason{color:var(--muted);font-size:13px}
+.conf-label,#confidence{display:none}
+.indicators{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.indicator{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid #2e2a31;border-radius:12px;padding:10px 12px;min-width:0}
+.indicator small{display:block;color:var(--muted);font-size:12px}.indicator strong{font-size:16px}
+.warning{display:flex;align-items:center;gap:14px;margin-top:10px;padding:10px 14px;border:1px solid #6e111b;border-radius:14px;font-size:12px;color:#c4c4cc}
+.warning b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--red);color:#000;display:grid;place-items:center;font-size:20px}
+.status{text-align:center;color:var(--muted);font-size:11px;margin-top:8px}
+.alerts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#startAlerts,#stopAlerts{padding:13px;border-radius:14px;font-weight:700;font-size:12px;background:var(--card);border:1px solid var(--line)}
+#startAlerts:disabled{color:#14f52a;border-color:#14f52a}
+#alertStatus{text-align:center;color:var(--muted);font-size:12px}
+#signalAlert{display:none;position:fixed;top:12px;left:14px;right:14px;z-index:99;padding:14px;border-radius:14px;background:#c00a1a;font-weight:700;text-align:center}
+#signalAlert.show{display:block}#signalAlert.call-alert{background:#0f8a3c}
+.bottom{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#0a090c;border-top:1px solid #2a2a30;padding:8px 0 max(8px,env(safe-area-inset-bottom));z-index:50}
+.bottom button{background:none;border:0;color:#8d8d98;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bottom .ic{color:inherit}.bottom .selected{color:var(--red)}
 </style>
-
 </head>
-
 <body>
-
 <main class="app">
-
 <header>
-
- <div class="brand">
-
-  <svg class="logo-icon" viewBox="0 0 80 70" fill="none">
-
-   <path d="M7 57L29 37L40 44L68 10" stroke="#ff1028" stroke-width="6" stroke-linecap="round"/>
-
-   <path d="M54 10H68V24" stroke="#ff1028" stroke-width="6"/>
-
-   <path d="M10 62V48H24V62M31 62V37H45V62M52 62V27H67V62" fill="#d90019" stroke="#ff253b" stroke-width="2"/>
-
-  </svg>
-
-  <div>
-
-   <div class="logo-text">SIGNALDESK <span>AI</span></div>
-
-   <div class="subtitle">BINARY SIGNAL INTELLIGENCE</div>
-
-  </div>
-
- </div>
-
+ <svg class="logo" viewBox="0 0 80 70" fill="none"><path d="M7 45L29 25L40 32L68 8M52 8h16v16" stroke="#ff1024" stroke-width="7"/><path d="M8 68V54h14v14zM32 68V44h14v24zM56 68V30h14v38z" fill="#ff1024"/></svg>
+ <div class="title"><div class="logo-text">SIGNALDESK <span>AI</span></div><div class="subtitle">BINARY SIGNAL INTELLIGENCE</div></div>
  <div class="online"><i></i>ONLINE</div>
-
 </header>
-
-<div class="market">
-
- <div class="market-name"><small>●</small>Pocket Option</div>
-
- <div class="market-type">Mercado:<strong>NORMAL</strong></div>
-
-</div>
-
+<div class="market"><div class="market-name"><span class="po"></span>Pocket Option</div><div class="market-type chev">Mercado:<strong>NORMAL</strong></div></div>
 <div class="select-grid">
-
- <div class="field">
-
-  <label>▥ Activo</label>
-
-  <select id="symbol">
+ <div class="field"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M3 14h4v7H3zM10 9h4v12h-4zM17 3h4v18h-4z"/></svg><div class="chev"><label>Activo</label><select id="symbol">
 
    <option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option>
 
@@ -334,121 +94,27 @@ header{
 
    <option>AUD/NZD</option><option>NZD/JPY</option>
 
-  </select>
-
- </div>
-
- <div class="field">
-
-  <label>◷ Temporalidad</label>
-
-  <select id="interval">
-
-   <option value="1min">1 MIN</option>
-
-   <option value="5min" selected>5 MIN</option>
-
-   <option value="15min">15 MIN</option>
-
-   <option value="30min">30 MIN</option>
-
-   <option value="1h">1 H</option>
-
-   <option value="4h">4 H</option>
-
-  </select>
-
- </div>
-
+  </select></div></div>
+ <div class="field"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h4"/></svg><div class="chev"><label>Temporalidad</label><select id="interval"><option value="1min">1 MIN</option><option value="5min" selected>5 MIN</option><option value="15min">15 MIN</option><option value="30min">30 MIN</option><option value="1h">1 H</option><option value="4h">4 H</option></select></div></div>
 </div>
-
-<div class="time-grid">
-
- <button class="time" data-value="1min">1 MIN</button>
-
- <button class="time active" data-value="5min">5 MIN</button>
-
- <button class="time" data-value="15min">15 MIN</button>
-
- <button class="time" data-value="30min">30 MIN</button>
-
- <button class="time" data-value="1h">1 H</button>
-
- <button class="time" data-value="4h">4 H</button>
-
- <button class="time" disabled>5 SEG</button>
-
- <button class="time" disabled>10 SEG</button>
-
-</div>
-
-<div class="analyze-wrap">
-
- <button class="analyze" id="analyzeButton" onclick="analyze()">
-
-  ◉ ANALIZAR
-
-  <small>Obtener señal de trading</small>
-
- </button>
-
-</div>
-
-<section class="panel">
-
+<div class="time-grid"><button class="time" data-value="1min">1 MIN</button><button class="time active" data-value="5min">5 MIN</button><button class="time" data-value="15min">15 MIN</button><button class="time" data-value="30min">30 MIN</button><button class="time" data-value="1h">1 H</button><button class="time" data-value="4h">4 H</button></div>
+<div class="analyze-wrap"><span class="arrows">»»</span><button class="analyze" id="analyzeButton" onclick="analyze()"><svg class="mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.5"/><path d="M15.5 15.5L22 22M7 13v-2M10 13V7M13 13V9"/></svg><span><b>ANALIZAR</b><small>Obtener señal de trading</small></span></button><span class="arrows">««</span></div>
+<section class="panel" id="resultPanel">
  <div class="heading">ÚLTIMO RESULTADO</div>
-
- <div class="result">
-
-  <div id="signal" class="wait">---</div>
-
-  <div class="result-meta" id="resultMeta">Selecciona un activo</div>
-
-  <div id="reason">Esperando análisis del mercado</div>
-
-  <div class="conf-label">FUERZA DE LA TENDENCIA</div>
-
-  <div id="confidence">--</div>
-
- </div>
-
- <div class="indicators" id="indicatorsPanel">
-
-  <div class="indicator"><span class="ind-icon">∿</span><div><small>RSI</small><strong id="rsi">--</strong></div></div>
-
-  <div class="indicator"><span class="ind-icon">∿</span><div><small>EMA 20</small><strong id="ema20">--</strong></div></div>
-
-  <div class="indicator"><span class="ind-icon">∿</span><div><small>EMA 50</small><strong id="ema50">--</strong></div></div>
-
-  <div class="indicator"><span class="ind-icon">▥</span><div><small>MACD</small><strong id="macd">--</strong></div></div>
-
-  <div class="indicator"><span class="ind-icon">♦</span><div><small>ATR</small><strong id="atr">--</strong></div></div>
-
-  <div class="indicator"><span class="ind-icon">↗</span><div><small>ADX</small><strong id="adx">--</strong></div></div>
-
- </div>
-
- <div class="warning"><b>!</b><span>Señal experimental. No garantiza resultados ni representa una probabilidad real de acierto.</span></div>
-
+ <div class="result"><div id="signal" class="wait">---</div><div class="result-meta" id="resultMeta">Selecciona un activo</div><div id="reason">Esperando análisis del mercado</div><div class="conf-label">FUERZA</div><div id="confidence">--</div></div>
+ <div class="indicators" id="indicatorsPanel"><div class="indicator"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-7 5 14 3-7h5"/></svg><div><small>RSI</small><strong id="rsi">--</strong></div></div><div class="indicator"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20C10 20 12 5 21 4M3 15c6 3 12-5 18-3M3 11c6-2 12 3 18 0"/></svg><div><small>EMA 20</small><strong id="ema20">--</strong></div></div><div class="indicator"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20C10 20 12 5 21 4M3 15c6 3 12-5 18-3M3 11c6-2 12 3 18 0"/></svg><div><small>EMA 50</small><strong id="ema50">--</strong></div></div><div class="indicator"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M3 14h4v7H3zM10 9h4v12h-4zM17 3h4v18h-4z"/></svg><div><small>MACD</small><strong id="macd">--</strong></div></div><div class="indicator"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C9 8 5 11 5 15a7 7 0 0014 0c0-4-4-7-7-13z"/></svg><div><small>ATR</small><strong id="atr">--</strong></div></div><div class="indicator"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l6-6 4 3 8-9M15 6h6v6"/></svg><div><small>ADX</small><strong id="adx">--</strong></div></div></div>
+ <div class="warning" id="about"><b>!</b><span>Señal experimental. No garantiza resultados ni representa una probabilidad de acierto.</span></div>
  <div class="status" id="statusMessage">Pulsa ANALIZAR para solicitar un análisis.</div>
-
 </section>
-
+<div class="alerts" id="alerts"><button id="startAlerts">▶ ACTIVAR ALERTAS</button><button id="stopAlerts">■ DETENER ALERTAS</button></div>
+<div id="alertStatus">Alertas automáticas apagadas</div>
+<div id="signalAlert" role="status"></div>
 </main>
-
 <nav class="bottom">
-
- <div class="selected"><span>⌂</span>Inicio</div>
-
- <div><span>▥</span>Análisis</div>
-
- <div><span>⚙</span>Configuración</div>
-
- <div><span>ⓘ</span>Acerca de</div>
-
+ <button class="selected" data-go=""><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l10 9h-3v9h-5v-6h-4v6H5v-9H2z"/></svg>Inicio</button><button data-go="indicatorsPanel"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M3 14h4v7H3zM10 9h4v12h-4zM17 3h4v18h-4z"/></svg>Análisis</button><button data-go="alerts"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6" stroke-width="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Configuración</button><button data-go="about"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></svg>Acerca de</button>
 </nav>
-
 <script>
+const analyzeHTML=document.getElementById("analyzeButton").innerHTML;
 
 const API_URL="https://signaldesk-ai-mgr7.onrender.com";
 
@@ -574,527 +240,13 @@ async function analyze(){
 
   button.disabled=false;
 
-  button.innerHTML="◉ ANALIZAR<small>Obtener señal de trading</small>";
+  button.innerHTML=analyzeHTML;
 
  }
 
 }
 
 </script>
-
-</body>
-
-</html>
-
-
-<style>
-
-/* SIGNALDESK AI - PANTALLA COMPACTA IPHONE */
-
-@media screen and (max-height: 950px) {
-
-  body {
-
-    padding-top: 4px !important;
-
-    padding-bottom: 75px !important;
-
-  }
-
-  .app {
-
-    max-width: 520px;
-
-  }
-
-  header {
-
-    padding: 4px 4px 9px !important;
-
-  }
-
-  .logo-icon {
-
-    width: 43px !important;
-
-    height: 42px !important;
-
-  }
-
-  .logo-text {
-
-    font-size: 21px !important;
-
-  }
-
-  .subtitle {
-
-    font-size: 8px !important;
-
-    margin-top: 3px !important;
-
-  }
-
-  .online {
-
-    padding: 8px 9px !important;
-
-    font-size: 10px !important;
-
-  }
-
-  .market {
-
-    margin: 8px 0 !important;
-
-    padding: 9px !important;
-
-  }
-
-  .market-name {
-
-    font-size: 15px !important;
-
-  }
-
-  .market-type strong {
-
-    font-size: 17px !important;
-
-  }
-
-  .field {
-
-    padding: 8px !important;
-
-  }
-
-  .field label {
-
-    margin-bottom: 5px !important;
-
-    font-size: 10px !important;
-
-  }
-
-  .field select {
-
-    font-size: 13px !important;
-
-  }
-
-  .time-grid {
-
-    gap: 5px !important;
-
-    margin: 8px 0 10px !important;
-
-  }
-
-  .time {
-
-    padding: 9px 2px !important;
-
-    font-size: 10px !important;
-
-  }
-
-  .analyze-wrap {
-
-    margin: 10px 0 12px !important;
-
-  }
-
-  .analyze {
-
-    padding: 11px !important;
-
-    font-size: 19px !important;
-
-  }
-
-  .analyze small {
-
-    font-size: 9px !important;
-
-    margin-top: 2px !important;
-
-  }
-
-  .panel {
-
-    padding: 10px !important;
-
-    margin-bottom: 8px !important;
-
-  }
-
-  .heading {
-
-    font-size: 12px !important;
-
-    margin-bottom: 7px !important;
-
-  }
-
-  .result {
-
-    padding: 8px 5px !important;
-
-  }
-
-  #signal {
-
-    font-size: 43px !important;
-
-  }
-
-  .result-meta {
-
-    margin-top: 3px !important;
-
-    font-size: 11px !important;
-
-  }
-
-  #reason {
-
-    margin-top: 3px !important;
-
-    font-size: 10px !important;
-
-  }
-
-  .conf-label {
-
-    margin-top: 6px !important;
-
-    font-size: 9px !important;
-
-  }
-
-  #confidence {
-
-    font-size: 19px !important;
-
-    margin-top: 2px !important;
-
-  }
-
-  .indicators {
-
-    gap: 5px !important;
-
-    margin-top: 7px !important;
-
-  }
-
-  .indicator {
-
-    padding: 7px 5px !important;
-
-    gap: 5px !important;
-
-  }
-
-  .ind-icon {
-
-    font-size: 17px !important;
-
-    min-width: 19px !important;
-
-  }
-
-  .indicator small {
-
-    font-size: 9px !important;
-
-    margin-bottom: 3px !important;
-
-  }
-
-  .indicator strong {
-
-    font-size: 11px !important;
-
-  }
-
-  .warning {
-
-    padding: 6px !important;
-
-    margin-top: 7px !important;
-
-    font-size: 9px !important;
-
-  }
-
-  .status {
-
-    margin-top: 5px !important;
-
-    font-size: 10px !important;
-
-  }
-
-  .bottom {
-
-    padding: 4px 4px 8px !important;
-
-  }
-
-  .bottom span {
-
-    font-size: 19px !important;
-
-    margin-bottom: 2px !important;
-
-  }
-
-  .bottom div {
-
-    font-size: 9px !important;
-
-  }
-
-}
-
-</style>
-
-
-<style>
-
-/* ALERTAS AUTOMÁTICAS SIGNALDESK AI */
-
-.alert-controls {
-
-  display: grid;
-
-  grid-template-columns: 1fr 1fr;
-
-  gap: 9px;
-
-  margin: 12px 0 16px;
-
-}
-
-.alert-controls button {
-
-  padding: 13px 5px;
-
-  border-radius: 12px;
-
-  font-size: 12px;
-
-  font-weight: 900;
-
-  color: white;
-
-  cursor: pointer;
-
-}
-
-#startAlerts {
-
-  background: #075b25;
-
-  border: 1px solid #00ed55;
-
-  box-shadow: 0 0 10px #00ed5533;
-
-}
-
-#stopAlerts {
-
-  background: #390008;
-
-  border: 1px solid #ff1028;
-
-}
-
-#alertStatus {
-
-  text-align: center;
-
-  font-size: 11px;
-
-  color: #aaa;
-
-  margin: 7px 0;
-
-  min-height: 16px;
-
-}
-
-#signalAlert {
-
-  display: none;
-
-  padding: 13px;
-
-  margin: 10px 0;
-
-  border: 1px solid #ff1028;
-
-  border-radius: 12px;
-
-  background: #210008;
-
-  color: white;
-
-  text-align: center;
-
-  font-weight: bold;
-
-  box-shadow: 0 0 15px #ff001b55;
-
-}
-
-#signalAlert.show { display: block; }
-
-#signalAlert.call-alert {
-
-  border-color: #00ed55;
-
-  background: #00200c;
-
-}
-
-</style>
-
-<div class="alert-controls">
-
-  <button id="startAlerts" type="button">▶ ACTIVAR ALERTAS</button>
-
-  <button id="stopAlerts" type="button">■ DETENER ALERTAS</button>
-
-</div>
-
-<div id="alertStatus">Alertas automáticas apagadas</div>
-
-<div id="signalAlert" role="status"></div>
-
-
-
-
-<style>
-
-/* SIGNALDESK AI - AJUSTES FINALES */
-
-#signal {
-
-  font-size: clamp(46px, 13vw, 68px) !important;
-
-  font-weight: 900 !important;
-
-  line-height: 1.15 !important;
-
-}
-
-#confidence {
-
-  font-size: clamp(46px, 13vw, 68px) !important;
-
-  font-weight: 900 !important;
-
-  line-height: 1.15 !important;
-
-  margin-top: 5px !important;
-
-  color: #ff263b !important;
-
-  text-shadow: 0 0 12px #f00, 0 0 25px #f00 !important;
-
-}
-
-.conf-label {
-
-  font-size: 10px !important;
-
-  margin-top: 8px !important;
-
-}
-
-</style>
-
-
-
-
-<style>
-
-#signal {
-
-  font-size: clamp(46px, 13vw, 68px) !important;
-
-  font-weight: 900 !important;
-
-  line-height: 1.15 !important;
-
-}
-
-#confidence {
-
-  font-size: clamp(46px, 13vw, 68px) !important;
-
-  font-weight: 900 !important;
-
-  line-height: 1.15 !important;
-
-  margin-top: 5px !important;
-
-}
-
-.conf-label {
-
-  font-size: 10px !important;
-
-}
-
-</style>
-
-
-
-
-<style>
-
-#signal {
-
-  display: block !important;
-
-  font-size: clamp(46px, 13vw, 68px) !important;
-
-  font-weight: 900 !important;
-
-  line-height: 1.15 !important;
-
-}
-
-#confidence {
-
-  display: block !important;
-
-  font-size: clamp(46px, 13vw, 68px) !important;
-
-  font-weight: 900 !important;
-
-  line-height: 1.15 !important;
-
-  color: #ff263b !important;
-
-  text-shadow: 0 0 12px #f00, 0 0 25px #f00 !important;
-
-}
-
-.conf-label {
-
-  display: block !important;
-
-}
-
-</style>
-
-
-
 <script>
 (function(){
  const $=id=>document.getElementById(id);
@@ -1136,6 +288,13 @@ async function analyze(){
  $("interval").addEventListener("change",restart);
 })();
 </script>
-<style>
-#confidence{color:#ddd !important;text-shadow:none !important;font-size:28px !important}
-</style>
+<script>
+document.getElementById("interval").addEventListener("change",e=>document.querySelectorAll(".time").forEach(b=>b.classList.toggle("active",b.dataset.value===e.target.value)));
+document.querySelectorAll(".bottom button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".bottom button").forEach(x=>x.classList.toggle("selected",x===b));
+ const t=document.getElementById(b.dataset.go);
+ t?t.scrollIntoView({behavior:"smooth",block:"center"}):scrollTo({top:0,behavior:"smooth"});
+});
+</script>
+</body>
+</html>
